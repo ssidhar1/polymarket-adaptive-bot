@@ -126,6 +126,17 @@ def _self_heal(risk, tracker, learner, now_ts: float) -> int:
                 risk.clear_daily_pause("self-heal timeout")
                 fixes += 1
                 logger.warning("SELF-HEAL | cleared daily pause after 1h")
+        # Orphan timeout: if one side is open and the other side of the same market is not, and age > 75s, drop it
+        by_mkt = {}
+        for pos in tracker.get_open_list():
+            by_mkt.setdefault(pos.market_id, set()).add(pos.direction)
+        for pos in list(tracker.get_open_list()):
+            age = (now_ts - pos.opened_at.timestamp()) if pos.opened_at else 0
+            sides = by_mkt.get(pos.market_id, set())
+            if age > orphan_timeout_s and len(sides) < 2:
+                tracker.open.pop(pos.order_id, None)
+                fixes += 1
+                logger.info("ORPHAN TIMEOUT | dropped %s %s age=%.0fs", pos.market_id[:12], pos.direction, age)
         # Drop open positions older than 45 min (beyond any 5m/15m window)
         stale = []
         for pos in list(tracker.get_open_list()):
@@ -415,6 +426,8 @@ def run_paper(config: dict):
     cooldown_sec = max(15, int(config.get("execution", {}).get("cooldown_seconds", 60) or 60))
     max_per_cycle = max(1, int(config.get("execution", {}).get("max_markets_per_cycle", 12) or 12))
     cycles_since_save = 0
+    pair_costs = []          # list of combined costs when both sides filled
+    orphan_timeout_s = 75
     cycles_since_timing = 0
     last_pause_log = 0.0
     consecutive_errors = 0
@@ -790,6 +803,12 @@ def run_paper(config: dict):
                                             ord_ = executor.place_order(tok, "buy", px, sz, mid_id, already_aggressive=True)
                                             if ord_:
                                                 tracker.add(ord_, direction=side, slug=slug, end_date=m.get("endDate") or m.get("end_date_iso"), meta=meta)
+                                        # Pair cost: if opposite side already open on same market, record combined
+                                        opp = "down" if side == "up" else "up"
+                                        for p in tracker.get_open_list():
+                                            if p.market_id == mid_id and p.direction == opp and p.order_id != ord_.get("order_id"):
+                                                pair_costs.append(float(p.entry_price) + float(ord_.get("price", lvl)))
+                                                break
                                                 open_n += 1
                                                 ok += 1
                                         if ok == 2:
@@ -1092,6 +1111,7 @@ def run_paper(config: dict):
                     f"bank=${risk.bankroll:.2f} start=${session_start_bank:.2f} | "
                     f"resolves={session_resolves} wins={session_wins} wr={wr:.1%} | "
                     f"maker_fills={maker_fills} maker_notional=${maker_notional:.0f} | "
+                    f"pair_n={len(pair_costs)} pair_avg={sum(pair_costs)/len(pair_costs) if pair_costs else 0:.3f} | "
                     f"uptime_h={uptime_h:.2f} | regime={learner.get_regime()} "
                     f"min_score={learner.get_min_score():.3f}"
                 )
