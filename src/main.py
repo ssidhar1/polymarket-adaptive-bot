@@ -808,8 +808,14 @@ def run_paper(config: dict):
                                 return bool(b and b.get("bids") and b.get("asks") and len(b.get("bids") or []) >= 1 and len(b.get("asks") or []) >= 1)
                             if not (_has_depth(book_up) and _has_depth(book_down)):
                                 continue
-                            # Scale with bankroll. Soft ceiling grows as bank grows.
-                            clip = min(float(risk.bankroll) * 0.012, max(4.0, float(risk.bankroll) * 0.02))
+                            # Dynamic scale: base on bankroll, then adjust by regime and recent edge.
+                            base = float(risk.bankroll) * 0.012
+                            regime = learner.get_regime() if learner else "normal"
+                            mult = {"favorable": 1.35, "normal": 1.0, "cautious": 0.65, "chaotic": 0.45}.get(regime, 1.0)
+                            # Pull back if daily PnL is negative
+                            if getattr(risk, "daily_pnl", 0) < -float(risk.bankroll) * 0.02:
+                                mult *= 0.5
+                            clip = min(base * mult, max(4.0, float(risk.bankroll) * 0.025 * mult))
                             if clip >= 0.6:
                                 # Dynamic levels: cheap relative bids + high-side only when mid is already elevated
                                 # Inventory skew: reduce size on the side we already hold more of
