@@ -786,9 +786,17 @@ def run_paper(config: dict):
                                     for lvl in levels:
                                         if not (0.03 < lvl < 0.97) or abs(mid - lvl) > 0.28:
                                             continue
-                                        if not risk.can_open(clip * skew, open_count=open_n):
+                                        if remaining < 25:
                                             continue
-                                        ord_ = executor.place_maker_bid(tok, lvl, clip * skew, mid_id, mid)
+                                        size_now = max(0.5, min(clip * skew, float(risk.bankroll) * 0.01))
+                                        if not risk.can_open(size_now, open_count=open_n):
+                                            continue
+                                        # Dry-run live intent (never submits). Logged only when live is armed.
+                                        if config.get("live_execution", {}).get("enabled") and getattr(executor, "build_maker_intent", None):
+                                            intent = executor.build_maker_intent(token_id=tok, price=lvl, size_usd=size_now, market_id=mid_id)
+                                            if intent:
+                                                logger.info(f"LIVE DRY-RUN | {intent.get('intent_key')} | {side} {intent.get('shares')} @ {intent.get('price')}")
+                                        ord_ = executor.place_maker_bid(tok, lvl, size_now, mid_id, mid)
                                         if ord_:
                                             meta = _timing_meta(m, feat, 0.5, 0.0, mom, regime, "maker")
                                             paper_lifecycle.record_entry_fill(

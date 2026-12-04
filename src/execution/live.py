@@ -156,6 +156,29 @@ class LiveExecutor:
                        (status, order_id, json.dumps(response, default=str) if response is not None else None,
                         datetime.now(timezone.utc).isoformat(), key))
 
+    def build_maker_intent(self, *, token_id: str, price: float, size_usd: float, market_id: str) -> dict:
+        """Build a resting-buy intent without submitting. Used for paper/live dry-run logging.
+        Does not touch the network. Returns None-like empty dict on bad input.
+        """
+        try:
+            px = float(price)
+            notional = float(size_usd)
+            if not (0.03 < px < 0.97) or notional < 0.5 or not token_id or not market_id:
+                return {}
+            shares = round(notional / px, 4)
+            intent = f"mkr-{market_id[-12:]}-{token_id[-8:]}-{int(px*1000)}"
+            return {
+                "intent_key": intent[:128],
+                "asset_id": token_id,
+                "price": round(px, 3),
+                "shares": shares,
+                "notional": round(notional, 2),
+                "side": "BUY",
+                "type": "maker",
+            }
+        except Exception:
+            return {}
+
     def submit_buy_limit(self, *, intent_key, asset_id, price, size, bankroll_usd,
                          risk_paused: bool, approval: str) -> dict:
         if approval != PER_ORDER_APPROVAL: raise LiveExecutionDisabled("Per-order approval token is required")
