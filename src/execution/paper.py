@@ -76,8 +76,10 @@ class PaperExecutor:
         # but the paper engine already charges no fee, so we keep fill rates modest
         # to avoid overstating the edge. Cheap relative bids fill on flow; high bids fill late.
         dist = abs(mid - px)
+        # Never fill a bid that is already above the mid (would be crossing)
+        if px > mid + 0.01:
+            return None
         if px < mid - 0.02:
-            # passive relative
             fill_prob = 0.09 if dist < 0.12 else 0.035
         elif px > 0.80 and mid > 0.70:
             fill_prob = 0.11 if dist < 0.10 else 0.04
