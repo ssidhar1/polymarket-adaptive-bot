@@ -179,6 +179,55 @@ class LiveExecutor:
         except Exception:
             return {}
 
+    def cancel_stale(self, max_age_seconds: int = 900) -> int:
+        """Cancel resting orders older than max_age_seconds. Returns count cancelled.
+        Fail-closed: any client error is logged and skipped, never raised to the loop.
+        """
+        cancelled = 0
+        try:
+            page = self.client.list_open_orders().first_page()
+            orders = list(_field(page, "items", ()) or ())
+        except Exception as exc:
+            logger.warning("LIVE cancel_stale: list failed (%s)", type(exc).__name__)
+            return 0
+        now = time.time()
+        for order in orders:
+            try:
+                created = _field(order, "created_at") or _field(order, "timestamp")
+                if not created:
+                    continue
+                if isinstance(created, datetime):
+                    age = (datetime.now(timezone.utc) - created.astimezone(timezone.utc)).total_seconds()
+                else:
+                    age = now - float(created)
+                if age < max_age_seconds:
+                    continue
+                oid = str(_field(order, "order_id") or _field(order, "id") or "")
+                if not oid:
+                    continue
+                self.client.cancel_order(oid)
+                cancelled += 1
+                logger.info("LIVE CANCEL stale | %s | age=%.0fs", oid, age)
+            except Exception as exc:
+                logger.debug("LIVE cancel skip (%s)", type(exc).__name__)
+        return cancelled
+
+    def reconcile_open(self) -> dict:
+        """Compare journal ACCEPTED intents against live open orders.
+        Returns a summary; does not mutate. Safe to call every cycle.
+        """
+        try:
+            page = self.client.list_open_orders().first_page()
+            live_ids = {str(_field(o, "order_id") or _field(o, "id") or "") for o in (_field(page, "items", ()) or ())}
+            live_ids.discard("")
+        except Exception as exc:
+            logger.warning("LIVE reconcile: list failed (%s)", type(exc).__name__)
+            return {"ok": False, "error": type(exc).__name__}
+        with self._db() as db:
+            rows = db.execute("SELECT intent_key, order_id, status FROM live_order_intents WHERE status='ACCEPTED'").fetchall()
+        missing = [r[0] for r in rows if r[1] and r[1] not in live_ids]
+        return {"ok": True, "journal_accepted": len(rows), "live_open": len(live_ids), "missing_from_book": missing[:10]}
+
     def submit_buy_limit(self, *, intent_key, asset_id, price, size, bankroll_usd,
                          risk_paused: bool, approval: str) -> dict:
         if approval != PER_ORDER_APPROVAL: raise LiveExecutionDisabled("Per-order approval token is required")
