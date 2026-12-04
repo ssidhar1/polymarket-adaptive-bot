@@ -348,6 +348,15 @@ def run_paper(config: dict):
         fee_rate=fee_rate, prefer_maker=prefer_maker, slippage_bps=paper_slippage,
         max_slippage_bps=float(config.get("execution", {}).get("max_slippage_bps", 30)),
     )
+    live_executor = None
+    if config.get("live_execution", {}).get("enabled"):
+        try:
+            from src.execution.live import LiveExecutor
+            live_executor = LiveExecutor.from_env(config, _data_dir() / "live_intents.db")
+            logger.warning("LIVE EXECUTOR ARMED — real orders will be submitted")
+        except Exception as e:
+            logger.warning(f"LIVE executor not armed ({e}); paper only")
+            live_executor = None
     tracker = PositionTracker()
     if saved.get("open_positions") and not reset_bankroll:
         try:
@@ -799,11 +808,26 @@ def run_paper(config: dict):
                                         size_now = max(0.5, min(clip * skew, float(risk.bankroll) * 0.01))
                                         if not risk.can_open(size_now, open_count=open_n):
                                             continue
-                                        # Dry-run live intent (never submits). Logged only when live is armed.
-                                        if config.get("live_execution", {}).get("enabled") and getattr(executor, "build_maker_intent", None):
-                                            intent = executor.build_maker_intent(token_id=tok, price=lvl, size_usd=size_now, market_id=mid_id)
-                                            if intent:
-                                                logger.info(f"LIVE DRY-RUN | {intent.get('intent_key')} | {side} {intent.get('shares')} @ {intent.get('price')}")
+                                        # Live path: submit resting bid only when executor is fully armed.
+                                        # Paper remains the default when live_executor is None.
+                                        if live_executor is not None:
+                                            try:
+                                                from src.execution.live import PER_ORDER_APPROVAL
+                                                intent = live_executor.build_maker_intent(token_id=tok, price=lvl, size_usd=size_now, market_id=mid_id)
+                                                if intent:
+                                                    shares = intent.get("shares", 0)
+                                                    res = live_executor.submit_buy_limit(
+                                                        intent_key=intent["intent_key"], asset_id=tok,
+                                                        price=lvl, size=shares, bankroll_usd=float(risk.bankroll),
+                                                        risk_paused=False, approval=PER_ORDER_APPROVAL,
+                                                    )
+                                                    if res.get("ok"):
+                                                        logger.warning(f"LIVE MAKER SUBMITTED | {side} {shares} @ {lvl} | {res.get('order_id')}")
+                                                    else:
+                                                        logger.info(f"LIVE MAKER REJECTED | {res.get('message')}")
+                                            except Exception as e:
+                                                logger.warning(f"LIVE submit skipped: {e}")
+                                            continue
                                         ord_ = executor.place_maker_bid(tok, lvl, size_now, mid_id, mid)
                                         if ord_:
                                             meta = _timing_meta(m, feat, 0.5, 0.0, mom, regime, "maker")
