@@ -808,7 +808,8 @@ def run_paper(config: dict):
                                 return bool(b and b.get("bids") and b.get("asks") and len(b.get("bids") or []) >= 1 and len(b.get("asks") or []) >= 1)
                             if not (_has_depth(book_up) and _has_depth(book_down)):
                                 continue
-                            clip = min(float(risk.bankroll) * 0.007, 3.5)
+                            # Scale with bankroll. Soft ceiling grows as bank grows.
+                            clip = min(float(risk.bankroll) * 0.012, max(4.0, float(risk.bankroll) * 0.02))
                             if clip >= 0.6:
                                 # Dynamic levels: cheap relative bids + high-side only when mid is already elevated
                                 # Inventory skew: reduce size on the side we already hold more of
@@ -845,7 +846,7 @@ def run_paper(config: dict):
                                             continue
                                         size_now = max(0.5, min(clip * skew, float(risk.bankroll) * 0.01))
                                         # Cap shares so a low price cannot create a huge position
-                                        max_shares = 20.0
+                                        max_shares = max(20.0, float(risk.bankroll) * 0.04)
                                         if size_now / max(lvl, 0.05) > max_shares:
                                             size_now = max_shares * max(lvl, 0.05)
                                         if not risk.can_open(size_now, open_count=open_n):
