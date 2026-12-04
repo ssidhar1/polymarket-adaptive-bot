@@ -803,12 +803,6 @@ def run_paper(config: dict):
                                             ord_ = executor.place_order(tok, "buy", px, sz, mid_id, already_aggressive=True)
                                             if ord_:
                                                 tracker.add(ord_, direction=side, slug=slug, end_date=m.get("endDate") or m.get("end_date_iso"), meta=meta)
-                                        # Pair cost: if opposite side already open on same market, record combined
-                                        opp = "down" if side == "up" else "up"
-                                        for p in tracker.get_open_list():
-                                            if p.market_id == mid_id and p.direction == opp and p.order_id != ord_.get("order_id"):
-                                                pair_costs.append(float(p.entry_price) + float(ord_.get("price", lvl)))
-                                                break
                                                 open_n += 1
                                                 ok += 1
                                         if ok == 2:
