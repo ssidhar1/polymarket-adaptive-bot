@@ -808,6 +808,9 @@ def run_paper(config: dict):
                                 return bool(b and b.get("bids") and b.get("asks") and len(b.get("bids") or []) >= 1 and len(b.get("asks") or []) >= 1)
                             if not (_has_depth(book_up) and _has_depth(book_down)):
                                 continue
+                            # Late-window: last 20s and extreme mid → only quote favorite
+                            t_left = float(mkt.get("seconds_to_expiry") or 999)
+                            late = t_left < 20 and (float(mkt.get("mid_up") or 0.5) > 0.82 or float(mkt.get("mid_up") or 0.5) < 0.18)
                             # Dynamic scale: base on bankroll, then adjust by regime and recent edge.
                             base = float(risk.bankroll) * 0.012
                             regime = learner.get_regime() if learner else "normal"
@@ -848,8 +851,11 @@ def run_paper(config: dict):
                                     for lvl in levels:
                                         if not (0.03 < lvl < 0.97) or abs(mid - lvl) > 0.28:
                                             continue
+                                        # Late window: only the favorite side, and only if mid is extreme
                                         if remaining < 25:
-                                            continue
+                                            fav = (side == "up" and mid > 0.82) or (side == "down" and mid > 0.82)
+                                            if not fav:
+                                                continue
                                         size_now = max(0.5, min(clip * skew, float(risk.bankroll) * 0.01))
                                         # Cap shares so a low price cannot create a huge position
                                         max_shares = max(20.0, float(risk.bankroll) * 0.04)
