@@ -909,6 +909,11 @@ def run_paper(config: dict):
                                                 event_id=f"entry:{ord_['order_id']}",
                                             )
                                             tracker.add(ord_, direction=side, slug=slug, end_date=m.get("endDate") or m.get("end_date_iso"), meta=meta)
+                                            opp = "down" if side == "up" else "up"
+                                            for p in tracker.get_open_list():
+                                                if p.market_id == mid_id and p.direction == opp:
+                                                    pair_costs.append(float(p.entry_price) + float(ord_.get("fill_price", lvl)))
+                                                    break
                                             open_n += 1
                                             trades_this_cycle += 1
                                             logger.info(f"MAKER GRID {side.upper()} | bid={lvl:.2f} | mid={mid:.2f} | skew={skew:.1f} | pair={pair_boost:.1f} | {slug[:28]}")
