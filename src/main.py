@@ -306,6 +306,11 @@ def run_paper(config: dict):
     resolver = ResolutionChecker()
     ensemble = EnsembleSignal(config)
     state = StateStore(path=_data_dir() / "runtime_state.json")
+    try:
+        from src.utils.github_state import pull_state
+        pull_state(_data_dir() / "runtime_state.json")
+    except Exception:
+        pass
     saved = state.load()
 
     reset_bankroll = os.getenv("PAPER_RESET_BANKROLL", "").lower() in ("1", "true", "yes")
@@ -1091,6 +1096,11 @@ def run_paper(config: dict):
                 except Exception:
                     pass
                 cycles_since_save = 0
+                try:
+                    from src.utils.github_state import push_state
+                    push_state(_data_dir() / "runtime_state.json")
+                except Exception:
+                    pass
             if cycles_since_save % 10 == 0:
                 nfix = _self_heal(risk, tracker, learner, time.time())
                 if nfix:
