@@ -766,6 +766,8 @@ def run_paper(config: dict):
                                 up_mid_f = float(up_mid or 0.5)
                                 down_mid_f = float(down_mid or 0.5)
                                 for side, tok, mid, feat in [("up", up_token, up_mid_f, feat_up), ("down", down_token, down_mid_f, feat_dn)]:
+                                    if mid < 0.05 or mid > 0.95:
+                                        continue
                                     mom_s = float(feat.get("momentum") or 0)
                                     opp = "down" if side == "up" else "up"
                                     # Skip quoting a side that is strongly against the short-term move
@@ -789,6 +791,15 @@ def run_paper(config: dict):
                                         ord_ = executor.place_maker_bid(tok, lvl, clip * skew, mid_id, mid)
                                         if ord_:
                                             meta = _timing_meta(m, feat, 0.5, 0.0, mom, regime, "maker")
+                                            paper_lifecycle.record_entry_fill(
+                                                position_id=ord_["order_id"], token_id=tok,
+                                                market_id=mid_id, direction=side, quantity=ord_["shares"],
+                                                price=ord_["fill_price"], fee_usd=ord_["fee"],
+                                                fee_shares=0.0, fee_collection="usdc",
+                                                opened_at=datetime.now(timezone.utc).isoformat(),
+                                                metadata={**meta, "slug": slug, "maker": True},
+                                                event_id=f"entry:{ord_['order_id']}",
+                                            )
                                             tracker.add(ord_, direction=side, slug=slug, end_date=m.get("endDate") or m.get("end_date_iso"), meta=meta)
                                             open_n += 1
                                             trades_this_cycle += 1
