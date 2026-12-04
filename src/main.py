@@ -1079,6 +1079,10 @@ def run_paper(config: dict):
             if cycles_since_save >= 5:
                 _save_state(state, risk, learner, tracker)
                 cycles_since_save = 0
+            if cycles_since_save % 10 == 0:
+                nfix = _self_heal(risk, tracker, learner, time.time())
+                if nfix:
+                    logger.info(f"SELF-HEAL applied {nfix} fixes")
 
             if cycles_since_timing >= 30:
                 cycles_since_timing = 0
