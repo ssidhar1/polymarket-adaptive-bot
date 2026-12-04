@@ -575,6 +575,14 @@ def run_paper(config: dict):
                 markets = []
 
             open_n = tracker.open_count()
+            # Live maintenance: cancel stale resting orders if armed. Never raises.
+            if config.get("live_execution", {}).get("enabled") and hasattr(executor, "cancel_stale"):
+                try:
+                    n = executor.cancel_stale(max_age_seconds=int(config.get("live_execution", {}).get("order_ttl_seconds", 900)))
+                    if n:
+                        logger.info(f"LIVE cancelled {n} stale orders")
+                except Exception as e:
+                    logger.debug(f"LIVE cancel_stale skipped: {e}")
             trades_this_cycle = 0
 
             if not markets:
