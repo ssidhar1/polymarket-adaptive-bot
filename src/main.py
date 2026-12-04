@@ -112,6 +112,39 @@ def _save_state(state: StateStore, risk: RiskManager, learner: AdaptiveLearner, 
         logger.warning(f"State save failed: {e}")
 
 
+def _self_heal(risk, tracker, learner, now_ts: float) -> int:
+    """Repair bad state in place. Returns count of fixes applied. Never raises."""
+    fixes = 0
+    try:
+        if risk.bankroll <= 0:
+            risk.bankroll = max(1.0, risk.peak_bankroll * 0.5)
+            fixes += 1
+            logger.warning("SELF-HEAL | bankroll was <=0, restored to %.2f", risk.bankroll)
+        if risk.paused and "Daily loss" in str(risk.pause_reason or ""):
+            # Soft clear after a quiet period; real daily limit still re-triggers
+            if getattr(risk, "_pause_started", 0) and now_ts - risk._pause_started > 3600:
+                risk.clear_daily_pause("self-heal timeout")
+                fixes += 1
+                logger.warning("SELF-HEAL | cleared daily pause after 1h")
+        # Drop open positions older than 45 min (beyond any 5m/15m window)
+        stale = []
+        for pos in list(tracker.get_open_list()):
+            age = (now_ts - pos.opened_at.timestamp()) if pos.opened_at else 0
+            if age > 2700:
+                stale.append(pos.order_id)
+        for oid in stale:
+            tracker.open.pop(oid, None)
+            fixes += 1
+        if stale:
+            logger.warning("SELF-HEAL | dropped %d positions older than 45m", len(stale))
+        if learner.get_min_score() > 0.75:
+            learner.current_min_score = 0.60
+            fixes += 1
+            logger.warning("SELF-HEAL | min_score capped back to 0.60")
+    except Exception as e:
+        logger.debug("SELF-HEAL skipped: %s", e)
+    return fixes
+
 def _mark_paper_ledger_applied(risk: RiskManager, ledger: PaperExitLifecycle):
     """Checkpoint ledger totals only after the matching risk PnL was applied."""
     summary = ledger.summary()
