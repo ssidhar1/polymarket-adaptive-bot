@@ -816,7 +816,7 @@ def run_paper(config: dict):
                                 up_mid_f = float(up_mid or 0.5)
                                 down_mid_f = float(down_mid or 0.5)
                                 for side, tok, mid, feat in [("up", up_token, up_mid_f, feat_up), ("down", down_token, down_mid_f, feat_dn)]:
-                                    if mid < 0.05 or mid > 0.95:
+                                    if mid < 0.10 or mid > 0.90:
                                         continue
                                     mom_s = float(feat.get("momentum") or 0)
                                     opp = "down" if side == "up" else "up"
@@ -839,6 +839,10 @@ def run_paper(config: dict):
                                         if remaining < 25:
                                             continue
                                         size_now = max(0.5, min(clip * skew, float(risk.bankroll) * 0.01))
+                                        # Cap shares so a low price cannot create a huge position
+                                        max_shares = 20.0
+                                        if size_now / max(lvl, 0.05) > max_shares:
+                                            size_now = max_shares * max(lvl, 0.05)
                                         if not risk.can_open(size_now, open_count=open_n):
                                             continue
                                         # Live path: submit resting bid only when executor is fully armed.
@@ -1076,8 +1080,16 @@ def run_paper(config: dict):
 
             cycles_since_save += 1
             cycles_since_timing += 1
-            if cycles_since_save >= 5:
+            if cycles_since_save >= 3:
                 _save_state(state, risk, learner, tracker)
+                # Keep a rolling backup so a partial write cannot wipe state
+                try:
+                    src = _data_dir() / "runtime_state.json"
+                    if src.exists():
+                        bak = _data_dir() / "runtime_state.bak.json"
+                        bak.write_bytes(src.read_bytes())
+                except Exception:
+                    pass
                 cycles_since_save = 0
             if cycles_since_save % 10 == 0:
                 nfix = _self_heal(risk, tracker, learner, time.time())

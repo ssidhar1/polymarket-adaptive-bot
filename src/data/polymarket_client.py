@@ -345,7 +345,11 @@ class PolymarketData:
             }
         except Exception as e:
             tid = (token_id or "")[:12]
-            logger.warning(f"Book fetch failed for {tid}...: {e}")
+            msg = str(e)
+            if "404" in msg:
+                logger.debug(f"Book 404 (stale token) for {tid}")
+            else:
+                logger.warning(f"Book fetch failed for {tid}...: {e}")
             return {"bids": [], "asks": [], "mid": None, "best_bid": None, "best_ask": None, "fetched_at": time.time()}
 
     def get_mid_price(self, token_id: str) -> Optional[float]:
