@@ -133,7 +133,7 @@ def _self_heal(risk, tracker, learner, now_ts: float) -> int:
         for pos in list(tracker.get_open_list()):
             age = (now_ts - pos.opened_at.timestamp()) if pos.opened_at else 0
             sides = by_mkt.get(pos.market_id, set())
-            if age > orphan_timeout_s and len(sides) < 2:
+            if age > 75 and len(sides) < 2:
                 tracker.open.pop(pos.order_id, None)
                 fixes += 1
                 logger.info("ORPHAN TIMEOUT | dropped %s %s age=%.0fs", pos.market_id[:12], pos.direction, age)
