@@ -443,7 +443,7 @@ def run_paper(config: dict):
     cooldown_sec = max(15, int(config.get("execution", {}).get("cooldown_seconds", 60) or 60))
     max_per_cycle = max(1, int(config.get("execution", {}).get("max_markets_per_cycle", 12) or 12))
     cycles_since_save = 0
-    pair_costs = []          # list of combined costs when both sides filled
+    pair_costs = []          # list of combined costs when both sides filled (capped at 200)
     orphan_timeout_s = 75
     cycles_since_timing = 0
     last_pause_log = 0.0
@@ -930,6 +930,8 @@ def run_paper(config: dict):
                                             for p in tracker.get_open_list():
                                                 if p.market_id == mid_id and p.direction == opp:
                                                     pair_costs.append(float(p.entry_price) + float(ord_.get("fill_price", lvl)))
+                                                    if len(pair_costs) > 200:
+                                                        pair_costs.pop(0)
                                                     break
                                             open_n += 1
                                             trades_this_cycle += 1
