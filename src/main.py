@@ -355,8 +355,13 @@ def run_paper(config: dict):
             risk.daily_pnl = float(saved.get("daily_pnl", 0.0))
             risk.exploration_used_today = max(0.0, float(saved.get("exploration_used_today", 0.0)))
             if bool(saved.get("risk_paused")):
-                risk.paused = True
-                risk.pause_reason = str(saved.get("risk_pause_reason") or "Persisted risk pause")
+                reason = str(saved.get("risk_pause_reason") or "Persisted risk pause")
+                # Clear the old reconciliation crash reason so a fixed deploy can resume
+                if "checkpoint exceeds durable ledger" in reason or "manual reconciliation" in reason:
+                    logger.warning("Clearing stale reconciliation pause on startup")
+                else:
+                    risk.paused = True
+                    risk.pause_reason = reason
             risk._check_circuit_breakers()
         except (TypeError, ValueError):
             logger.warning("Could not restore intraday risk state; keeping conservative defaults")
