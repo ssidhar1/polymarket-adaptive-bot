@@ -940,7 +940,9 @@ def run_paper(config: dict):
                                             opp = "down" if side == "up" else "up"
                                             for p in tracker.get_open_list():
                                                 if p.market_id == mid_id and p.direction == opp:
-                                                    pair_costs.append(float(p.entry_price) + float(ord_.get("fill_price", lvl)))
+                                                    pc = float(p.entry_price) + float(ord_.get("fill_price", lvl))
+                                                    if 0.5 < pc < 1.5:
+                                                        pair_costs.append(pc)
                                                     if len(pair_costs) > 200:
                                                         pair_costs.pop(0)
                                                     break
