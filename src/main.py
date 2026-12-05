@@ -137,6 +137,17 @@ def _self_heal(risk, tracker, learner, now_ts: float) -> int:
                 tracker.open.pop(pos.order_id, None)
                 fixes += 1
                 logger.info("ORPHAN TIMEOUT | dropped %s %s age=%.0fs", pos.market_id[:12], pos.direction, age)
+                # Also close in lifecycle so a later sync does not re-import it
+                try:
+                    paper_lifecycle.record_exit_fill(
+                        position_id=pos.order_id,
+                        event_id=f"orphan:{pos.order_id}",
+                        quantity=pos.shares,
+                        price=pos.entry_price,
+                        fee_usd=0.0,
+                    )
+                except Exception:
+                    pass
         # Drop open positions older than 45 min (beyond any 5m/15m window)
         stale = []
         for pos in list(tracker.get_open_list()):
