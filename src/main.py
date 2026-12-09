@@ -133,7 +133,7 @@ def _self_heal(risk, tracker, learner, now_ts: float) -> int:
         for pos in list(tracker.get_open_list()):
             age = (now_ts - pos.opened_at.timestamp()) if pos.opened_at else 0
             sides = by_mkt.get(pos.market_id, set())
-            if age > 75 and len(sides) < 2:
+            if age > 120 and len(sides) < 2:
                 tracker.open.pop(pos.order_id, None)
                 fixes += 1
                 logger.info("ORPHAN TIMEOUT | dropped %s %s age=%.0fs", pos.market_id[:12], pos.direction, age)
@@ -849,9 +849,7 @@ def run_paper(config: dict):
                                 return bool(b and b.get("bids") and b.get("asks") and len(b.get("bids") or []) >= 1 and len(b.get("asks") or []) >= 1)
                             if not (_has_depth(book_up) and _has_depth(book_down)):
                                 continue
-                            # Late-window: last 20s and extreme mid → only quote favorite
-                            t_left = float(feat_up.get("time_remaining_s") or 999)
-                            late = t_left < 20 and (float(feat_up.get("mid") or 0.5) > 0.82 or float(feat_up.get("mid") or 0.5) < 0.18)
+                            # Late-window filter is applied per-level below
                             # Dynamic scale: base on bankroll, then adjust by regime and recent edge.
                             base = float(risk.bankroll) * 0.012
                             regime = learner.get_regime() if learner else "normal"
