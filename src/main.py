@@ -850,8 +850,8 @@ def run_paper(config: dict):
                             if not (_has_depth(book_up) and _has_depth(book_down)):
                                 continue
                             # Late-window: last 20s and extreme mid → only quote favorite
-                            t_left = float(mkt.get("seconds_to_expiry") or 999)
-                            late = t_left < 20 and (float(mkt.get("mid_up") or 0.5) > 0.82 or float(mkt.get("mid_up") or 0.5) < 0.18)
+                            t_left = float(feat_up.get("time_remaining_s") or 999)
+                            late = t_left < 20 and (float(feat_up.get("mid") or 0.5) > 0.82 or float(feat_up.get("mid") or 0.5) < 0.18)
                             # Dynamic scale: base on bankroll, then adjust by regime and recent edge.
                             base = float(risk.bankroll) * 0.012
                             regime = learner.get_regime() if learner else "normal"
