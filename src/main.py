@@ -192,10 +192,13 @@ def _reconcile_paper_ledger_pnl(risk: RiskManager, ledger: PaperExitLifecycle) -
     # Treat the checkpoint as authoritative and continue instead of crash-looping.
     if applied_total > total + 1e-6 or (applied_day == day and applied_daily > daily + 1e-6):
         if total == 0 and applied_total > 0:
-            logger.warning(
-                "Ledger empty on startup; keeping state checkpoint applied_total=%.2f",
-                applied_total,
-            )
+            # Log only once per process; subsequent cycles stay silent
+            if not getattr(risk, "_ledger_empty_logged", False):
+                logger.warning(
+                    "Ledger empty on startup; keeping state checkpoint applied_total=%.2f",
+                    applied_total,
+                )
+                risk._ledger_empty_logged = True
             # Align ledger checkpoint to state so future reconciles succeed
             risk._paper_ledger_applied_total = applied_total
             risk._paper_ledger_applied_daily = applied_daily
