@@ -80,11 +80,11 @@ class PaperExecutor:
         if px > mid + 0.01:
             return None
         if px < mid - 0.02:
-            fill_prob = 0.09 if dist < 0.12 else 0.035
+            fill_prob = 0.14 if dist < 0.12 else 0.06
         elif px > 0.80 and mid > 0.70:
-            fill_prob = 0.11 if dist < 0.10 else 0.04
+            fill_prob = 0.16 if dist < 0.10 else 0.07
         else:
-            fill_prob = 0.06 if dist < 0.08 else 0.02
+            fill_prob = 0.10 if dist < 0.08 else 0.04
         import random
         if random.random() > fill_prob:
             return None

@@ -898,7 +898,7 @@ def run_paper(config: dict):
                                             fav = (side == "up" and mid > 0.82) or (side == "down" and mid > 0.82)
                                             if not fav:
                                                 continue
-                                        size_now = max(0.5, min(clip * skew, float(risk.bankroll) * 0.01))
+                                        size_now = max(0.5, min(clip * skew, float(risk.bankroll) * 0.015))
                                         # Cap shares so a low price cannot create a huge position
                                         max_shares = max(20.0, float(risk.bankroll) * 0.04)
                                         if size_now / max(lvl, 0.05) > max_shares:
