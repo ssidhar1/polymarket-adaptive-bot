@@ -933,6 +933,10 @@ def run_paper(config: dict):
                                                     size_now = max(0.5, liq_cap)
                                         except Exception:
                                             pass
+                                        # Per-market exposure cap: do not pile more than ~8% of bank into one market
+                                        mkt_exposure = sum(float(p.size_usd or 0) for p in tracker.get_open_list() if p.market_id == mid_id)
+                                        if mkt_exposure + size_now > float(risk.bankroll) * 0.08:
+                                            continue
                                         if not risk.can_open(size_now, open_count=open_n):
                                             continue
                                         # Live path: submit resting bid only when executor is fully armed.
