@@ -899,22 +899,37 @@ def run_paper(config: dict):
                                             if not fav:
                                                 continue
                                         bank = float(risk.bankroll)
-                                        # Declining % as bankroll grows so it compounds without exploding
-                                        if bank < 2000:
+                                        # Faster compounding with still-declining %
+                                        if bank < 3000:
+                                            pct = 0.018
+                                        elif bank < 15000:
                                             pct = 0.012
-                                        elif bank < 10000:
-                                            pct = 0.008
-                                        elif bank < 50000:
-                                            pct = 0.004
+                                        elif bank < 75000:
+                                            pct = 0.007
                                         else:
-                                            pct = 0.002
+                                            pct = 0.004
                                         size_now = max(0.5, min(clip * skew, bank * pct))
-                                        # Absolute ceiling scales slowly: $50 at $1k, $400 at $100k+
-                                        abs_cap = min(400.0, max(50.0, bank * 0.004))
+                                        # Higher absolute ceiling that still scales: $80 at $1k, $800 at $100k+
+                                        abs_cap = min(800.0, max(80.0, bank * 0.008))
                                         size_now = min(size_now, abs_cap)
-                                        max_shares = min(500.0, max(40.0, bank * 0.008))
+                                        max_shares = min(1000.0, max(60.0, bank * 0.012))
                                         if size_now / max(lvl, 0.05) > max_shares:
                                             size_now = max_shares * max(lvl, 0.05)
+                                        # Liquidity cap: never bid more than ~40% of visible size near this level
+                                        try:
+                                            book = book_up if side == "up" else book_down
+                                            depth = 0.0
+                                            for level in (book.get("bids") or [])[:3]:
+                                                if isinstance(level, dict):
+                                                    depth += float(level.get("size") or 0)
+                                                elif isinstance(level, (list, tuple)) and len(level) >= 2:
+                                                    depth += float(level[1])
+                                            if depth > 0:
+                                                liq_cap = depth * 0.40 * max(lvl, 0.05)
+                                                if liq_cap < size_now:
+                                                    size_now = max(0.5, liq_cap)
+                                        except Exception:
+                                            pass
                                         if not risk.can_open(size_now, open_count=open_n):
                                             continue
                                         # Live path: submit resting bid only when executor is fully armed.
