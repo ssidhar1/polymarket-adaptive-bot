@@ -597,7 +597,7 @@ def run_paper(config: dict):
                                     max_book_age_seconds=exit_cfg.get("max_book_age_seconds", 3),
                                 )
                                 if decision.should_exit and bid_size > 0:
-                                    fraction = min(1.0, max(0.01, float(exit_cfg.get("fill_fraction", 0.50))))
+                                    fraction = 1.0 if decision.reason == "stop_loss" else min(1.0, max(0.01, float(exit_cfg.get("fill_fraction", 0.50))))
                                     qty = min(pos.shares * fraction, bid_size)
                                     slip_bps = max(0.0, float(exit_cfg.get("slippage_bps", paper_slippage)))
                                     exit_px = bid - bid * slip_bps / 10000.0
@@ -898,9 +898,10 @@ def run_paper(config: dict):
                                             fav = (side == "up" and mid > 0.82) or (side == "down" and mid > 0.82)
                                             if not fav:
                                                 continue
-                                        size_now = max(0.5, min(clip * skew, float(risk.bankroll) * 0.015))
-                                        # Cap shares so a low price cannot create a huge position
-                                        max_shares = max(20.0, float(risk.bankroll) * 0.04)
+                                        size_now = max(0.5, min(clip * skew, float(risk.bankroll) * 0.008))
+                                        # Hard absolute caps: never more than $80 or 200 shares per order
+                                        size_now = min(size_now, 80.0)
+                                        max_shares = min(200.0, max(20.0, float(risk.bankroll) * 0.01))
                                         if size_now / max(lvl, 0.05) > max_shares:
                                             size_now = max_shares * max(lvl, 0.05)
                                         if not risk.can_open(size_now, open_count=open_n):
