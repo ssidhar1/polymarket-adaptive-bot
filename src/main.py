@@ -898,10 +898,21 @@ def run_paper(config: dict):
                                             fav = (side == "up" and mid > 0.82) or (side == "down" and mid > 0.82)
                                             if not fav:
                                                 continue
-                                        size_now = max(0.5, min(clip * skew, float(risk.bankroll) * 0.008))
-                                        # Hard absolute caps: never more than $80 or 200 shares per order
-                                        size_now = min(size_now, 80.0)
-                                        max_shares = min(200.0, max(20.0, float(risk.bankroll) * 0.01))
+                                        bank = float(risk.bankroll)
+                                        # Declining % as bankroll grows so it compounds without exploding
+                                        if bank < 2000:
+                                            pct = 0.012
+                                        elif bank < 10000:
+                                            pct = 0.008
+                                        elif bank < 50000:
+                                            pct = 0.004
+                                        else:
+                                            pct = 0.002
+                                        size_now = max(0.5, min(clip * skew, bank * pct))
+                                        # Absolute ceiling scales slowly: $50 at $1k, $400 at $100k+
+                                        abs_cap = min(400.0, max(50.0, bank * 0.004))
+                                        size_now = min(size_now, abs_cap)
+                                        max_shares = min(500.0, max(40.0, bank * 0.008))
                                         if size_now / max(lvl, 0.05) > max_shares:
                                             size_now = max_shares * max(lvl, 0.05)
                                         if not risk.can_open(size_now, open_count=open_n):
