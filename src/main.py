@@ -896,7 +896,7 @@ def run_paper(config: dict):
                                     pair_boost = 1.0
                                     need_pair = held[opp] > held[side] + 2.0
                                     if need_pair:
-                                        pair_boost = 1.6
+                                        pair_boost = 1.8
                                     # Cheap-side bias: when this side is under 0.40, pairs are more likely to complete under 1.0
                                     if mid < 0.40 and not need_pair:
                                         pair_boost = max(pair_boost, 1.25)
