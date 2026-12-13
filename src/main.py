@@ -693,7 +693,7 @@ def run_paper(config: dict):
                 daily = trade_log.daily_summary()
                 logger.info(
                     f"No markets | open={summary['open_count']} | "
-                    f"today {daily['trades']}t ${daily['pnl']:.2f} | bank=${risk.bankroll:.2f}"
+                    f"today {daily['trades']}t ${daily['pnl']:.2f} | bank=${risk.bankroll:.2f} | pairs={len(pair_costs)} avg={sum(pair_costs[-20:])/max(1,len(pair_costs[-20:])):.3f}"
                 )
             else:
                 for m in markets[:max_per_cycle]:
@@ -896,7 +896,7 @@ def run_paper(config: dict):
                                     pair_boost = 1.0
                                     need_pair = held[opp] > held[side] + 2.0
                                     if need_pair:
-                                        pair_boost = 1.8
+                                        pair_boost = 2.0
                                     # Cheap-side bias: when this side is under 0.40, pairs are more likely to complete under 1.0
                                     if mid < 0.40 and not need_pair:
                                         pair_boost = max(pair_boost, 1.25)
@@ -907,7 +907,7 @@ def run_paper(config: dict):
                                     # Volatility-aware grid: wider when momentum is high
                                     vol_widen = 0.02 if abs(mom_s) > 0.015 else 0.0
                                     time_off = 0.02 if remaining < 90 else 0.0
-                                    offsets = (0.015, 0.04, 0.07) if need_pair else (0.03 + vol_widen, 0.06 + vol_widen, 0.10 + vol_widen)
+                                    offsets = (0.005, 0.02, 0.04) if need_pair else (0.03 + vol_widen, 0.06 + vol_widen, 0.10 + vol_widen)
                                     levels = [round(max(0.04, mid - off - time_off), 3) for off in offsets]
                                     if mid > 0.72:
                                         levels += [round(min(0.96, mid - 0.03), 3), round(min(0.96, mid + 0.02), 3)]
