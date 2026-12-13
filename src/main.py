@@ -897,11 +897,17 @@ def run_paper(config: dict):
                                     need_pair = held[opp] > held[side] + 2.0
                                     if need_pair:
                                         pair_boost = 1.6
+                                    # Cheap-side bias: when this side is under 0.40, pairs are more likely to complete under 1.0
+                                    if mid < 0.40 and not need_pair:
+                                        pair_boost = max(pair_boost, 1.25)
+                                    # Skip opening a new first leg if the other side is already extreme (pair would cost > 1.0)
+                                    if not need_pair and held[side] < 1 and (up_mid_f > 0.78 or down_mid_f > 0.78):
+                                        continue
                                     skew = (1.0 if held[side] < held[opp] + 2 else 0.55) * pair_boost
-                                    # Time boost near expiry on cheap relative levels
+                                    # Volatility-aware grid: wider when momentum is high
+                                    vol_widen = 0.02 if abs(mom_s) > 0.015 else 0.0
                                     time_off = 0.02 if remaining < 90 else 0.0
-                                    # When we need the pair, quote closer to mid so it is more likely to fill
-                                    offsets = (0.02, 0.05, 0.09) if need_pair else (0.04, 0.08, 0.14)
+                                    offsets = (0.02, 0.05, 0.09) if need_pair else (0.04 + vol_widen, 0.08 + vol_widen, 0.14 + vol_widen)
                                     levels = [round(max(0.04, mid - off - time_off), 3) for off in offsets]
                                     if mid > 0.72:
                                         levels += [round(min(0.96, mid - 0.03), 3), round(min(0.96, mid + 0.02), 3)]
