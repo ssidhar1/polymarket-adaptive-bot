@@ -120,6 +120,18 @@ def _self_heal(risk, tracker, learner, now_ts: float) -> int:
             risk.bankroll = max(1.0, risk.peak_bankroll * 0.5)
             fixes += 1
             logger.warning("SELF-HEAL | bankroll was <=0, restored to %.2f", risk.bankroll)
+        # Paper artifact guard: a bankroll above $50k with no live fills is not real
+        if risk.bankroll > 50000 and not getattr(risk, "_live_mode", False):
+            risk.bankroll = 1000.0
+            risk.peak_bankroll = 1000.0
+            fixes += 1
+            logger.warning("SELF-HEAL | paper bankroll reset to $1000 (was inflated)")
+        # Drop positions larger than realistic size
+        for pos in list(tracker.get_open_list()):
+            if float(pos.size_usd or 0) > 200 or float(pos.shares or 0) > 400:
+                tracker.open.pop(pos.order_id, None)
+                fixes += 1
+                logger.warning("SELF-HEAL | dropped oversized position %s", pos.order_id[:16])
         if risk.paused and "Daily loss" in str(risk.pause_reason or ""):
             # Soft clear after a quiet period; real daily limit still re-triggers
             if getattr(risk, "_pause_started", 0) and now_ts - risk._pause_started > 3600:
@@ -597,7 +609,7 @@ def run_paper(config: dict):
                                     max_book_age_seconds=exit_cfg.get("max_book_age_seconds", 3),
                                 )
                                 if decision.should_exit and bid_size > 0:
-                                    fraction = 1.0 if decision.reason == "stop_loss" else min(1.0, max(0.01, float(exit_cfg.get("fill_fraction", 0.50))))
+                                    fraction = 1.0 if decision.reason in ("stop_loss", "max_holding_time") else min(1.0, max(0.01, float(exit_cfg.get("fill_fraction", 0.75))))
                                     qty = min(pos.shares * fraction, bid_size)
                                     slip_bps = max(0.0, float(exit_cfg.get("slippage_bps", paper_slippage)))
                                     exit_px = bid - bid * slip_bps / 10000.0
