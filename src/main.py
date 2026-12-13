@@ -931,6 +931,16 @@ def run_paper(config: dict):
                                                 edge_mult = 1.2
                                             elif avg > 1.02:
                                                 edge_mult = 0.6
+                                        # Drawdown stop-loss on size: pull back hard when bank is below peak
+                                        peak = float(getattr(risk, "peak_bankroll", bank) or bank)
+                                        if peak > 0 and bank < peak:
+                                            dd = (peak - bank) / peak
+                                            if dd > 0.15:
+                                                edge_mult *= 0.3
+                                            elif dd > 0.08:
+                                                edge_mult *= 0.5
+                                            elif dd > 0.04:
+                                                edge_mult *= 0.75
                                         # Faster compounding with still-declining %
                                         if bank < 3000:
                                             pct = 0.018 * edge_mult
