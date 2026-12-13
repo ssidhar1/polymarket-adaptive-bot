@@ -901,7 +901,7 @@ def run_paper(config: dict):
                                     if mid < 0.40 and not need_pair:
                                         pair_boost = max(pair_boost, 1.25)
                                     # Skip opening a new first leg if the other side is already extreme (pair would cost > 1.0)
-                                    if not need_pair and held[side] < 1 and (up_mid_f > 0.78 or down_mid_f > 0.78):
+                                    if not need_pair and held[side] < 1 and (up_mid_f > 0.85 or down_mid_f > 0.85):
                                         continue
                                     skew = (1.0 if held[side] < held[opp] + 2 else 0.55) * pair_boost
                                     # Volatility-aware grid: wider when momentum is high
