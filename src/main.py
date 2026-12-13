@@ -920,15 +920,26 @@ def run_paper(config: dict):
                                             if not fav:
                                                 continue
                                         bank = float(risk.bankroll)
+                                        # Recent pair edge: if last 20 pairs averaged under 0.96, size up
+                                        edge_mult = 1.0
+                                        if len(pair_costs) >= 8:
+                                            recent = pair_costs[-20:]
+                                            avg = sum(recent) / len(recent)
+                                            if avg < 0.94:
+                                                edge_mult = 1.4
+                                            elif avg < 0.96:
+                                                edge_mult = 1.2
+                                            elif avg > 1.02:
+                                                edge_mult = 0.6
                                         # Faster compounding with still-declining %
                                         if bank < 3000:
-                                            pct = 0.018
+                                            pct = 0.018 * edge_mult
                                         elif bank < 15000:
-                                            pct = 0.012
+                                            pct = 0.012 * edge_mult
                                         elif bank < 75000:
-                                            pct = 0.007
+                                            pct = 0.007 * edge_mult
                                         else:
-                                            pct = 0.004
+                                            pct = 0.004 * edge_mult
                                         size_now = max(0.5, min(clip * skew, bank * pct))
                                         # Higher absolute ceiling that still scales: $80 at $1k, $800 at $100k+
                                         abs_cap = min(800.0, max(80.0, bank * 0.008))
