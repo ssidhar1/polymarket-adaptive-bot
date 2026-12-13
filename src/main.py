@@ -907,7 +907,7 @@ def run_paper(config: dict):
                                     # Volatility-aware grid: wider when momentum is high
                                     vol_widen = 0.02 if abs(mom_s) > 0.015 else 0.0
                                     time_off = 0.02 if remaining < 90 else 0.0
-                                    offsets = (0.02, 0.05, 0.09) if need_pair else (0.04 + vol_widen, 0.08 + vol_widen, 0.14 + vol_widen)
+                                    offsets = (0.015, 0.04, 0.07) if need_pair else (0.03 + vol_widen, 0.06 + vol_widen, 0.10 + vol_widen)
                                     levels = [round(max(0.04, mid - off - time_off), 3) for off in offsets]
                                     if mid > 0.72:
                                         levels += [round(min(0.96, mid - 0.03), 3), round(min(0.96, mid + 0.02), 3)]
