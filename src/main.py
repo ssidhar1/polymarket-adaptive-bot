@@ -1209,7 +1209,7 @@ def run_paper(config: dict):
                     f"open={summary['open_count']} | pnl=${summary['total_pnl']:.2f} | "
                     f"today {daily['trades']}t ${daily['pnl']:.2f} | "
                     f"regime={regime} | min_score={learner.get_min_score():.3f} | "
-                    f"bank=${risk.bankroll:.2f}{reject_str}"
+                    f"bank=${risk.bankroll:.2f} | pairs={len(pair_costs)} avg={sum(pair_costs[-20:])/max(1,len(pair_costs[-20:])):.3f}{reject_str}"
                 )
 
             learner.on_cycle(opened=trades_this_cycle)
