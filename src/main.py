@@ -445,7 +445,12 @@ def run_paper(config: dict):
         try:
             from src.execution.live import LiveExecutor
             live_executor = LiveExecutor.from_env(config, _data_dir() / "live_intents.db")
-            logger.warning("LIVE EXECUTOR ARMED — real orders will be submitted")
+            # Live starts from a small real bank, never the paper artifact
+            live_start = float(config.get("live_execution", {}).get("start_bank_usd", 100) or 100)
+            risk.bankroll = live_start
+            risk.peak_bankroll = live_start
+            risk._live_mode = True
+            logger.warning("LIVE EXECUTOR ARMED — real orders will be submitted | start_bank=$%.2f", live_start)
         except Exception as e:
             logger.warning(f"LIVE executor not armed ({e}); paper only")
             live_executor = None
