@@ -450,7 +450,19 @@ def run_paper(config: dict):
             risk.bankroll = live_start
             risk.peak_bankroll = live_start
             risk._live_mode = True
-            logger.warning("LIVE EXECUTOR ARMED — real orders will be submitted | start_bank=$%.2f", live_start)
+            # Sync real collateral so sizing never exceeds actual funds
+            try:
+                bal = live_executor.client.get_balance_allowance(asset_type="COLLATERAL")
+                from decimal import Decimal
+                raw = bal.get("balance", 0) if isinstance(bal, dict) else 0
+                real = float(Decimal(str(raw)) / Decimal("1000000"))
+                if real > 0:
+                    risk.bankroll = min(live_start, real)
+                    risk.peak_bankroll = risk.bankroll
+                    logger.warning("LIVE collateral synced | available=$%.2f | sizing bank=$%.2f", real, risk.bankroll)
+            except Exception as e:
+                logger.warning("LIVE collateral sync failed (%s); using start_bank", e)
+            logger.warning("LIVE EXECUTOR ARMED — real orders will be submitted | start_bank=$%.2f", risk.bankroll)
         except Exception as e:
             logger.warning(f"LIVE executor not armed ({e}); paper only")
             live_executor = None
