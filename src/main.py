@@ -91,7 +91,7 @@ def _timing_meta(m: dict, feat: dict, score: float, edge: float, mom: float, reg
     }
 
 
-def _save_state(state: StateStore, risk: RiskManager, learner: AdaptiveLearner, tracker: PositionTracker):
+def _save_state(state: StateStore, risk: RiskManager, learner: AdaptiveLearner, tracker: PositionTracker, pair_costs=None):
     try:
         state.save({
             "bankroll": risk.bankroll,
@@ -107,6 +107,7 @@ def _save_state(state: StateStore, risk: RiskManager, learner: AdaptiveLearner, 
             "paper_ledger_applied_total": float(getattr(risk, "_paper_ledger_applied_total", 0.0)),
             "paper_ledger_applied_daily": float(getattr(risk, "_paper_ledger_applied_daily", 0.0)),
             "paper_ledger_applied_day": str(getattr(risk, "_paper_ledger_applied_day", risk.current_day.isoformat())),
+            "pair_costs": list(pair_costs or [])[-200:],
         })
     except Exception as e:
         logger.warning(f"State save failed: {e}")
@@ -486,7 +487,7 @@ def run_paper(config: dict):
     cooldown_sec = max(15, int(config.get("execution", {}).get("cooldown_seconds", 60) or 60))
     max_per_cycle = max(1, int(config.get("execution", {}).get("max_markets_per_cycle", 12) or 12))
     cycles_since_save = 0
-    pair_costs = []          # list of combined costs when both sides filled (capped at 200)
+    pair_costs = list(saved.get("pair_costs", []) or [])[-200:]
     orphan_timeout_s = 75
     cycles_since_timing = 0
     last_pause_log = 0.0
@@ -513,7 +514,7 @@ def run_paper(config: dict):
             _reconcile_paper_ledger_pnl(risk, paper_lifecycle)
 
             if risk.paused:
-                _save_state(state, risk, learner, tracker)
+                _save_state(state, risk, learner, tracker, pair_costs)
                 now_t = time.time()
                 if now_t - last_pause_log > 600:
                     logger.warning(
@@ -574,7 +575,7 @@ def run_paper(config: dict):
                                     "momentum": trade.get("momentum"),
                                 })
                                 trade_log.log(trade, score=trade.get("score", 0))
-                                _save_state(state, risk, learner, tracker)
+                                _save_state(state, risk, learner, tracker, pair_costs)
                                 session_resolves += 1
                                 session_pnl += float(trade["pnl"])
                                 if float(trade["pnl"]) > 0:
@@ -656,7 +657,7 @@ def run_paper(config: dict):
                                                 "vs_open": trade.get("vs_open"), "momentum": trade.get("momentum"),
                                             })
                                             trade_log.log(trade, score=trade.get("score", 0))
-                                            _save_state(state, risk, learner, tracker)
+                                            _save_state(state, risk, learner, tracker, pair_costs)
                                             session_pnl += float(trade["pnl"])
                                             logger.info(
                                                 "PAPER EXIT | %s | qty=%.5f @ %.4f | fee=$%.4f | "
@@ -1175,13 +1176,13 @@ def run_paper(config: dict):
                             end_date=m.get("endDate") or m.get("end_date_iso"),
                             meta=meta, opened_at=entry_opened_at,
                         )
-                        _save_state(state, risk, learner, tracker)
+                        _save_state(state, risk, learner, tracker, pair_costs)
                         open_n += 1
                         trades_this_cycle += 1
                         cooldown_until[mid_id] = now + cooldown_sec
                         if is_expl:
                             risk.record_exploration(size)
-                        _save_state(state, risk, learner, tracker)
+                        _save_state(state, risk, learner, tracker, pair_costs)
 
                         tag = "EXPL" if is_expl else "DIR"
                         logger.info(
@@ -1241,7 +1242,7 @@ def run_paper(config: dict):
             cycles_since_save += 1
             cycles_since_timing += 1
             if cycles_since_save >= 3:
-                _save_state(state, risk, learner, tracker)
+                _save_state(state, risk, learner, tracker, pair_costs)
                 # Keep a rolling backup so a partial write cannot wipe state
                 try:
                     src = _data_dir() / "runtime_state.json"
@@ -1286,7 +1287,7 @@ def run_paper(config: dict):
             time.sleep(cycle)
 
     logger.info("Shutdown signal received; finishing cycle and persisting state.")
-    _save_state(state, risk, learner, tracker)
+    _save_state(state, risk, learner, tracker, pair_costs)
     paper_metrics = paper_lifecycle.summary()
     logger.info(
         "PAPER LIFECYCLE FINAL | entry_shares=%.4f exit_shares=%.4f open=%d "
