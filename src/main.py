@@ -501,6 +501,11 @@ def run_paper(config: dict):
         pair_costs = adjusted
         saved["pair_costs_fee_adjusted"] = True
         logger.info("PAIR FEE ADJUST | applied one-time maker fee to %d historical pairs", len(pair_costs))
+        try:
+            _save_state(state, risk, learner, tracker, pair_costs)
+            logger.info("PAIR FEE ADJUST | flag persisted")
+        except Exception as e:
+            logger.warning("PAIR FEE ADJUST persist failed: %s", e)
 
     orphan_timeout_s = 75
     cycles_since_timing = 0
