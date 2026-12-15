@@ -1,7 +1,7 @@
 {
-  "bankroll": 5399.030781855489,
+  "bankroll": 5390.957806272389,
   "peak_bankroll": 5411.221323239357,
-  "daily_pnl": 3865.13060184698,
+  "daily_pnl": 3857.0576262638792,
   "risk_current_day": "2026-12-15",
   "risk_paused": false,
   "risk_pause_reason": null,
@@ -10,7 +10,7 @@
     "learning_state_version": 2,
     "min_score": 0.48,
     "regime": "favorable",
-    "trade_count": 19,
+    "trade_count": 3,
     "buckets": {
       "(5, 'early', 'weak')": [
         776,
@@ -67,15 +67,15 @@
         730,
         311.84257130861596
       ],
+      "(8, 'early', 'weak')": [
+        608,
+        710,
+        346.7073104999172
+      ],
       "(6, 'early', 'weak')": [
         608,
         709,
         229.63051205434004
-      ],
-      "(8, 'early', 'weak')": [
-        606,
-        707,
-        346.07509818285627
       ],
       "(23, 'early', 'weak')": [
         557,
@@ -384,7 +384,7 @@
       ]
     }
   },
-  "open_count": 4,
+  "open_count": 5,
   "open_positions": [
     {
       "order_id": "mkr-1797322476744-211840",
@@ -451,8 +451,8 @@
       "direction": "up",
       "side": "buy",
       "entry_price": 0.46509300000000003,
-      "size_usd": 1.925478525901697,
-      "shares": 4.139986036989799,
+      "size_usd": 0.3080765641442714,
+      "shares": 0.6623977659183677,
       "fee": 0.0,
       "opened_at": "2026-12-15T08:15:50.098299+00:00",
       "slug": "btc-updown-5m-1797322500",
@@ -474,24 +474,53 @@
       "fee_collection": "usdc"
     },
     {
-      "order_id": "mkr-1797322583754-211840",
+      "order_id": "mkr-1797322616274-211840",
       "market_id": "eth-updown-5m-1797322500",
       "token_id": "715105488209169358904680566883914509244252615850627463393746152517890211840",
       "direction": "up",
       "side": "buy",
-      "entry_price": 0.755151,
-      "size_usd": 48.89925262430725,
-      "shares": 64.75427116471705,
+      "entry_price": 0.60012,
+      "size_usd": 38.8148962051612,
+      "shares": 64.67855796367593,
       "fee": 0.0,
-      "opened_at": "2026-12-15T08:16:23.771196+00:00",
+      "opened_at": "2026-12-15T08:16:56.283911+00:00",
       "slug": "eth-updown-5m-1797322500",
       "end_date": "2026-12-15T08:20:00Z",
       "asset": "eth",
       "window": "5m",
       "hour_utc": 8,
       "weekday_utc": 1,
-      "time_remaining_s": 216.245266,
-      "time_remaining_pct": 0.7208175533333333,
+      "time_remaining_s": 183.725832,
+      "time_remaining_pct": 0.61241944,
+      "score": 0.5,
+      "edge_after_fees": 0.0,
+      "momentum": 0.0,
+      "vs_open": 0.0,
+      "regime": "favorable",
+      "trade_type": "maker",
+      "fee_rate": 0.0,
+      "fee_exponent": 1.0,
+      "fee_collection": "usdc"
+    },
+    {
+      "order_id": "mkr-1797322616284-211841",
+      "market_id": "eth-updown-5m-1797322500",
+      "token_id": "715105488209169358904680566883914509244252615850627463393746152517890211841",
+      "direction": "down",
+      "side": "buy",
+      "entry_price": 0.325065,
+      "size_usd": 21.024735444462316,
+      "shares": 64.67855796367593,
+      "fee": 0.0,
+      "opened_at": "2026-12-15T08:16:56.292914+00:00",
+      "slug": "eth-updown-5m-1797322500",
+      "end_date": "2026-12-15T08:20:00Z",
+      "asset": "eth",
+      "window": "5m",
+      "hour_utc": 8,
+      "weekday_utc": 1,
+      "time_remaining_s": 183.725757,
+      "time_remaining_pct": 0.61241919,
       "score": 0.5,
       "edge_after_fees": 0.0,
       "momentum": 0.0,
@@ -503,8 +532,8 @@
       "fee_collection": "usdc"
     }
   ],
-  "paper_ledger_applied_total": 15.830851311864373,
-  "paper_ledger_applied_daily": 15.830851311864373,
+  "paper_ledger_applied_total": -8.072975583100728,
+  "paper_ledger_applied_daily": -8.072975583100728,
   "paper_ledger_applied_day": "2026-12-15",
   "pair_costs": [
     0.960192,
@@ -694,7 +723,8 @@
     1.040208,
     0.940188,
     0.770154,
-    0.7801559999999998
+    0.7801559999999998,
+    0.8101619999999999
   ],
-  "saved_at": "2026-12-15T08:16:31.192583+00:00"
+  "saved_at": "2026-12-15T08:17:03.858233+00:00"
 }
