@@ -108,6 +108,7 @@ def _save_state(state: StateStore, risk: RiskManager, learner: AdaptiveLearner, 
             "paper_ledger_applied_daily": float(getattr(risk, "_paper_ledger_applied_daily", 0.0)),
             "paper_ledger_applied_day": str(getattr(risk, "_paper_ledger_applied_day", risk.current_day.isoformat())),
             "pair_costs": list(pair_costs or [])[-200:],
+            "pair_costs_fee_adjusted": True,
         })
     except Exception as e:
         logger.warning(f"State save failed: {e}")
@@ -488,6 +489,19 @@ def run_paper(config: dict):
     max_per_cycle = max(1, int(config.get("execution", {}).get("max_markets_per_cycle", 12) or 12))
     cycles_since_save = 0
     pair_costs = list(saved.get("pair_costs", []) or [])[-200:]
+    # One-time fee adjustment: prior pairs were stored fee-free. Add estimated maker fee.
+    if pair_costs and not saved.get("pair_costs_fee_adjusted"):
+        maker_rate = 0.035
+        adjusted = []
+        for c in pair_costs:
+            # Approximate fee drag: two legs, each ~ half the pair, fee = rate * p * (1-p) per leg
+            half = max(0.05, min(0.95, float(c) / 2.0))
+            fee_drag = 2.0 * maker_rate * half * (1.0 - half)
+            adjusted.append(min(1.5, float(c) + fee_drag))
+        pair_costs = adjusted
+        saved["pair_costs_fee_adjusted"] = True
+        logger.info("PAIR FEE ADJUST | applied one-time maker fee to %d historical pairs", len(pair_costs))
+
     orphan_timeout_s = 75
     cycles_since_timing = 0
     last_pause_log = 0.0
