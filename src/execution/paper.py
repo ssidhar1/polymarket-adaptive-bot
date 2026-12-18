@@ -91,10 +91,10 @@ class PaperExecutor:
         # Realistic maker fee: ~half the taker curve, no free edge
         # Polymarket-style: fee_usd = shares * rate * p * (1-p), maker at ~0.5x
         fill_px = min(0.99, px)
+        shares = notional / fill_px
         maker_rate = 0.035
         fee = shares * maker_rate * fill_px * (1.0 - fill_px)
         fee = max(0.0, fee)
-        shares = notional / fill_px
         order = {
             "order_id": f"mkr-{int(time.time()*1000)}-{token_id[-6:]}",
             "token_id": token_id,
