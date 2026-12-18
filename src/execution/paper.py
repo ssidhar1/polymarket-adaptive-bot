@@ -110,7 +110,7 @@ class PaperExecutor:
             "residual_fee_usd": fee,
             "status": "filled",
             "maker": True,
-            "fee_rate": 0.0,
+            "fee_rate": 0.035,
             "fee_exponent": 1.0,
             "fee_collection": "usdc",
             "ts": time.time(),

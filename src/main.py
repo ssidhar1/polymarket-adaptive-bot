@@ -456,7 +456,11 @@ def run_paper(config: dict):
             try:
                 bal = live_executor.client.get_balance_allowance(asset_type="COLLATERAL")
                 from decimal import Decimal
-                raw = bal.get("balance", 0) if isinstance(bal, dict) else 0
+                raw = 0
+                if isinstance(bal, dict):
+                    raw = bal.get("balance", 0) or 0
+                else:
+                    raw = getattr(bal, "balance", 0) or 0
                 real = float(Decimal(str(raw)) / Decimal("1000000"))
                 if real > 0:
                     risk.bankroll = min(live_start, real)
@@ -651,7 +655,8 @@ def run_paper(config: dict):
                                     slip_bps = max(0.0, float(exit_cfg.get("slippage_bps", paper_slippage)))
                                     exit_px = bid - bid * slip_bps / 10000.0
                                     if qty * exit_px >= 0.50 and 0 < exit_px < 1:
-                                        exit_fee = taker_fee_usd(qty, exit_px, rate=pos.fee_rate,
+                                        rate = pos.fee_rate if pos.fee_rate > 0 else 0.035
+                                        exit_fee = taker_fee_usd(qty, exit_px, rate=rate,
                                                                   exponent=pos.fee_exponent)
                                         prior_exit_qty = durable["exit_quantity"]
                                         event_id = f"sell:{pos.order_id}:{prior_exit_qty + qty:.12f}"
