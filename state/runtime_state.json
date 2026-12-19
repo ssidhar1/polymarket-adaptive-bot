@@ -1,7 +1,7 @@
 {
-  "bankroll": 1510.2182934038433,
-  "peak_bankroll": 1517.4088896774908,
-  "daily_pnl": 24699.91855247825,
+  "bankroll": 1506.8837682144529,
+  "peak_bankroll": 1518.5509224849473,
+  "daily_pnl": 24696.584027288864,
   "risk_current_day": "2026-12-19",
   "risk_paused": false,
   "risk_pause_reason": null,
@@ -10,7 +10,7 @@
     "learning_state_version": 2,
     "min_score": 0.4881902,
     "regime": "normal",
-    "trade_count": 8,
+    "trade_count": 4,
     "buckets": {
       "(8, 'early', 'weak')": [
         1269,
@@ -103,9 +103,9 @@
         450.94907314492957
       ],
       "(19, 'early', 'weak')": [
-        815,
-        1031,
-        357.6209700712342
+        818,
+        1035,
+        358.6307272271921
       ],
       "(21, 'early', 'weak')": [
         798,
@@ -394,7 +394,7 @@
       ]
     }
   },
-  "open_count": 2,
+  "open_count": 3,
   "open_positions": [
     {
       "order_id": "mkr-1797709224630-560257",
@@ -403,8 +403,8 @@
       "direction": "down",
       "side": "buy",
       "entry_price": 0.473707125,
-      "size_usd": 7.391852312184927,
-      "shares": 15.604266691544751,
+      "size_usd": 0.4730785479798354,
+      "shares": 0.9986730682588643,
       "fee": 0.0,
       "opened_at": "2026-12-19T19:40:24.638431+00:00",
       "slug": "btc-updown-5m-1797709200",
@@ -426,24 +426,53 @@
       "fee_collection": "usdc"
     },
     {
-      "order_id": "mkr-1797709232433-363328",
+      "order_id": "mkr-1797709253334-363329",
       "market_id": "eth-updown-5m-1797709200",
-      "token_id": "486829696033250581567120137520021489195849114724654235844796567126779363328",
-      "direction": "up",
+      "token_id": "486829696033250581567120137520021489195849114724654235844796567126779363329",
+      "direction": "down",
       "side": "buy",
-      "entry_price": 0.365,
-      "size_usd": 21.9,
-      "shares": 60.0,
-      "fee": 0.4867275,
-      "opened_at": "2026-12-19T19:40:32.447875+00:00",
+      "entry_price": 0.7614741249999999,
+      "size_usd": 18.220527386213316,
+      "shares": 23.92796654280711,
+      "fee": 0.0,
+      "opened_at": "2026-12-19T19:40:53.342977+00:00",
       "slug": "eth-updown-5m-1797709200",
       "end_date": "2026-12-19T19:45:00Z",
       "asset": "eth",
       "window": "5m",
       "hour_utc": 19,
       "weekday_utc": 5,
-      "time_remaining_s": 267.566742,
-      "time_remaining_pct": 0.89188914,
+      "time_remaining_s": 246.665813,
+      "time_remaining_pct": 0.8222193766666667,
+      "score": 0.5,
+      "edge_after_fees": 0.0,
+      "momentum": 0.0,
+      "vs_open": 0.0,
+      "regime": "normal",
+      "trade_type": "maker",
+      "fee_rate": 0.035,
+      "fee_exponent": 1.0,
+      "fee_collection": "usdc"
+    },
+    {
+      "order_id": "mkr-1797709253343-363329",
+      "market_id": "eth-updown-5m-1797709200",
+      "token_id": "486829696033250581567120137520021489195849114724654235844796567126779363329",
+      "direction": "down",
+      "side": "buy",
+      "entry_price": 0.7909071249999999,
+      "size_usd": 18.201558490736506,
+      "shares": 23.013521961553334,
+      "fee": 0.0,
+      "opened_at": "2026-12-19T19:40:53.353306+00:00",
+      "slug": "eth-updown-5m-1797709200",
+      "end_date": "2026-12-19T19:45:00Z",
+      "asset": "eth",
+      "window": "5m",
+      "hour_utc": 19,
+      "weekday_utc": 5,
+      "time_remaining_s": 246.665813,
+      "time_remaining_pct": 0.8222193766666667,
       "score": 0.5,
       "edge_after_fees": 0.0,
       "momentum": 0.0,
@@ -455,8 +484,8 @@
       "fee_collection": "usdc"
     }
   ],
-  "paper_ledger_applied_total": -6.482179469479962,
-  "paper_ledger_applied_daily": -6.482179469479962,
+  "paper_ledger_applied_total": -9.816704658870258,
+  "paper_ledger_applied_daily": -9.816704658870258,
   "paper_ledger_applied_day": "2026-12-19",
   "pair_costs": [
     0.8700000000000001,
@@ -661,5 +690,5 @@
     0.88
   ],
   "pair_costs_fee_adjusted": true,
-  "saved_at": "2026-12-19T19:40:32.448520+00:00"
+  "saved_at": "2026-12-19T19:41:08.256446+00:00"
 }
