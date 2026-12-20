@@ -983,6 +983,19 @@ def run_paper(config: dict):
                                                 edge_mult *= 0.5
                                             elif dd > 0.04:
                                                 edge_mult *= 0.75
+                                        # Daily PnL throttle: push when ahead, cut hard when behind
+                                        day_pnl = float(session_pnl)
+                                        if day_pnl > bank * 0.015:
+                                            edge_mult *= 1.25
+                                        elif day_pnl < -bank * 0.02:
+                                            edge_mult *= 0.4
+                                        elif day_pnl < -bank * 0.01:
+                                            edge_mult *= 0.65
+                                        # Regime size: favorable pushes, chaotic cuts
+                                        if regime == "favorable":
+                                            edge_mult *= 1.2
+                                        elif regime == "chaotic":
+                                            edge_mult *= 0.5
                                         # Faster compounding with still-declining %
                                         if bank < 3000:
                                             pct = 0.032 * edge_mult

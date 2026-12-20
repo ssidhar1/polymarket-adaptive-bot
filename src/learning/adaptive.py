@@ -133,13 +133,13 @@ class AdaptiveLearner:
 
         if return_vol > 0.025 and upper < 0.52:
             self.regime = "chaotic"
-            self.current_min_score = min(0.70, self.current_min_score + 0.015)
-        elif lower > 0.48 and avg_return > 0.002:
+            self.current_min_score = min(0.72, self.current_min_score + 0.025)
+        elif lower > 0.50 and avg_return > 0.003:
             self.regime = "favorable"
-            self.current_min_score = max(0.48, self.current_min_score - 0.01)
+            self.current_min_score = max(0.46, self.current_min_score - 0.015)
         else:
             self.regime = "normal"
-            self.current_min_score = 0.90 * self.current_min_score + 0.10 * self.default_min
+            self.current_min_score = 0.85 * self.current_min_score + 0.15 * self.default_min
 
         self.current_min_score = _clamp(self.current_min_score, 0.46, 0.70)
         logger.info(
