@@ -1,7 +1,7 @@
 {
-  "bankroll": 7766.450790638759,
+  "bankroll": 7741.710774618214,
   "peak_bankroll": 7766.450790638759,
-  "daily_pnl": 3825.553940331469,
+  "daily_pnl": 3800.813924310925,
   "risk_current_day": "2026-12-21",
   "risk_paused": false,
   "risk_pause_reason": null,
@@ -10,7 +10,7 @@
     "learning_state_version": 2,
     "min_score": 0.5,
     "regime": "normal",
-    "trade_count": 2,
+    "trade_count": 6,
     "buckets": {
       "(11, 'early', 'weak')": [
         226,
@@ -18,9 +18,9 @@
         72.8571416482825
       ],
       "(12, 'early', 'weak')": [
-        200,
-        264,
-        75.75305468827541
+        202,
+        270,
+        75.58801461705164
       ],
       "(20, 'early', 'weak')": [
         219,
@@ -390,44 +390,15 @@
       "fee_collection": "usdc"
     },
     {
-      "order_id": "mkr-1797855873500-432512",
-      "market_id": "btc-updown-5m-1797855900",
-      "token_id": "689586912233641048317992861705488482250280350279002156872594791168330432512",
-      "direction": "up",
-      "side": "buy",
-      "entry_price": 0.483728125,
-      "size_usd": 41.47563149461942,
-      "shares": 85.7416167286519,
-      "fee": 0.0,
-      "opened_at": "2026-12-21T12:24:33.507546+00:00",
-      "slug": "btc-updown-5m-1797855900",
-      "end_date": "2026-12-21T12:30:00Z",
-      "asset": "btc",
-      "window": "5m",
-      "hour_utc": 12,
-      "weekday_utc": 0,
-      "time_remaining_s": 326.500014,
-      "time_remaining_pct": 1.0,
-      "score": 0.5,
-      "edge_after_fees": 0.0,
-      "momentum": 0.0,
-      "vs_open": 0.0,
-      "regime": "normal",
-      "trade_type": "maker",
-      "fee_rate": 0.035,
-      "fee_exponent": 1.0,
-      "fee_collection": "usdc"
-    },
-    {
       "order_id": "mkr-1797855873742-869697",
       "market_id": "eth-updown-5m-1797855900",
       "token_id": "470807807754779497118373705516384052644474328397761969567793740069203869697",
       "direction": "down",
       "side": "buy",
-      "entry_price": 0.445,
-      "size_usd": 3.3178277777608782,
-      "shares": 7.455792759013209,
-      "fee": 0.06444880458300506,
+      "entry_price": 0.453644125,
+      "size_usd": 0.5411642531750213,
+      "shares": 1.1929268414421133,
+      "fee": 0.0,
       "opened_at": "2026-12-21T12:24:33.742161+00:00",
       "slug": "eth-updown-5m-1797855900",
       "end_date": "2026-12-21T12:30:00Z",
@@ -446,14 +417,41 @@
       "fee_rate": 0.035,
       "fee_exponent": 1.0,
       "fee_collection": "usdc"
+    },
+    {
+      "order_id": "mkr-1797855929579-432512",
+      "market_id": "btc-updown-5m-1797855900",
+      "token_id": "689586912233641048317992861705488482250280350279002156872594791168330432512",
+      "direction": "up",
+      "side": "buy",
+      "entry_price": 0.365,
+      "size_usd": 2.7185587547384857,
+      "shares": 7.448106177365714,
+      "fee": 0.06041996832406285,
+      "opened_at": "2026-12-21T12:25:29.579447+00:00",
+      "slug": "btc-updown-5m-1797855900",
+      "end_date": "2026-12-21T12:30:00Z",
+      "asset": "btc",
+      "window": "5m",
+      "hour_utc": 12,
+      "weekday_utc": 0,
+      "time_remaining_s": 270.42098,
+      "time_remaining_pct": 0.9014032666666666,
+      "score": 0.5,
+      "edge_after_fees": 0.0,
+      "momentum": 0.0,
+      "vs_open": 0.0,
+      "regime": "normal",
+      "trade_type": "explore",
+      "fee_rate": 0.035,
+      "fee_exponent": 1.0,
+      "fee_collection": "usdc"
     }
   ],
-  "paper_ledger_applied_total": 0.3677311841234112,
-  "paper_ledger_applied_daily": 0.3677311841234112,
+  "paper_ledger_applied_total": -24.740016020544722,
+  "paper_ledger_applied_daily": -24.740016020544722,
   "paper_ledger_applied_day": "2026-12-21",
   "pair_costs": [
-    0.9349999999999999,
-    0.88,
     0.8400000000000001,
     0.9099999999999999,
     0.91,
@@ -651,8 +649,10 @@
     0.9099999999999999,
     0.84,
     0.91,
-    0.9
+    0.9,
+    0.91,
+    0.87
   ],
   "pair_costs_fee_adjusted": true,
-  "saved_at": "2026-12-21T12:24:48.305414+00:00"
+  "saved_at": "2026-12-21T12:25:44.603371+00:00"
 }
