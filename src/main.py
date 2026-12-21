@@ -938,7 +938,7 @@ def run_paper(config: dict):
                                     pair_boost = 1.0
                                     need_pair = held[opp] > held[side] + 2.0
                                     if need_pair:
-                                        pair_boost = 2.0
+                                        pair_boost = 2.4
                                     # Cheap-side bias: when this side is under 0.40, pairs are more likely to complete under 1.0
                                     if mid < 0.40 and not need_pair:
                                         pair_boost = max(pair_boost, 1.25)
@@ -1011,8 +1011,9 @@ def run_paper(config: dict):
                                             avg_pc = sum(pair_costs[-20:]) / 20.0
                                             edge = max(0.0, 1.0 - avg_pc)
                                             # Binary Kelly f* = edge / (1 - edge) roughly, then quarter
-                                            kelly = (edge / max(0.05, 1.0 - edge)) * 0.25
-                                            kelly = min(0.08, max(0.005, kelly))
+                                            frac = 0.45 if avg_pc < 0.90 else 0.30
+                                            kelly = (edge / max(0.05, 1.0 - edge)) * frac
+                                            kelly = min(0.10, max(0.005, kelly))
                                             size_now = min(size_now, bank * kelly)
                                         # Higher absolute ceiling that still scales
                                         abs_cap = min(1500.0, max(120.0, bank * 0.012))
@@ -1049,7 +1050,16 @@ def run_paper(config: dict):
                                         # Paper remains the default when live_executor is None.
                                         # Exploration budget: 8% of size always stays paper, even in live
                                         explore = size_now * 0.08
-                                        size_now = size_now - explore
+                                        size_now = max(0.5, size_now - explore)
+                                        if explore >= 0.5:
+                                            try:
+                                                exp_ord = executor.place_maker_bid(tok, lvl, explore, mid_id, mid, book=book)
+                                                if exp_ord:
+                                                    meta = _timing_meta(m, feat, 0.5, 0.0, mom, regime, "explore")
+                                                    tracker.add(exp_ord, direction=side, slug=slug, end_date=m.get("endDate") or m.get("end_date_iso"), meta=meta)
+                                                    logger.info(f"EXPLORE FILL | {side} {exp_ord['shares']:.1f} @ {lvl:.3f}")
+                                            except Exception:
+                                                pass
                                         if live_executor is not None:
                                             try:
                                                 from src.execution.live import PER_ORDER_APPROVAL
