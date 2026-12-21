@@ -1031,6 +1031,10 @@ def run_paper(config: dict):
                                         mkt_exposure = sum(float(p.size_usd or 0) for p in tracker.get_open_list() if p.market_id == mid_id)
                                         if mkt_exposure + size_now > float(risk.bankroll) * 0.08:
                                             continue
+                                        # Portfolio worst-case: total open notional that can go to zero
+                                        worst = sum(float(p.size_usd or 0) for p in tracker.get_open_list()) + size_now
+                                        if worst > float(risk.bankroll) * 0.25:
+                                            continue
                                         if not risk.can_open(size_now, open_count=open_n):
                                             continue
                                         # Live path: submit resting bid only when executor is fully armed.
