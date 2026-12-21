@@ -1006,7 +1006,15 @@ def run_paper(config: dict):
                                         else:
                                             pct = 0.006 * edge_mult
                                         size_now = max(0.5, min(clip * skew, bank * pct))
-                                        # Higher absolute ceiling that still scales: $80 at $1k, $800 at $100k+
+                                        # Capped Kelly: use pair edge only with enough samples, quarter-Kelly, hard cap 8%
+                                        if len(pair_costs) >= 20:
+                                            avg_pc = sum(pair_costs[-20:]) / 20.0
+                                            edge = max(0.0, 1.0 - avg_pc)
+                                            # Binary Kelly f* = edge / (1 - edge) roughly, then quarter
+                                            kelly = (edge / max(0.05, 1.0 - edge)) * 0.25
+                                            kelly = min(0.08, max(0.005, kelly))
+                                            size_now = min(size_now, bank * kelly)
+                                        # Higher absolute ceiling that still scales
                                         abs_cap = min(1500.0, max(120.0, bank * 0.012))
                                         size_now = min(size_now, abs_cap)
                                         max_shares = min(1000.0, max(60.0, bank * 0.012))
@@ -1039,6 +1047,9 @@ def run_paper(config: dict):
                                             continue
                                         # Live path: submit resting bid only when executor is fully armed.
                                         # Paper remains the default when live_executor is None.
+                                        # Exploration budget: 8% of size always stays paper, even in live
+                                        explore = size_now * 0.08
+                                        size_now = size_now - explore
                                         if live_executor is not None:
                                             try:
                                                 from src.execution.live import PER_ORDER_APPROVAL
@@ -1057,7 +1068,7 @@ def run_paper(config: dict):
                                             except Exception as e:
                                                 logger.warning(f"LIVE submit skipped: {e}")
                                             continue
-                                        ord_ = executor.place_maker_bid(tok, lvl, size_now, mid_id, mid)
+                                        ord_ = executor.place_maker_bid(tok, lvl, size_now, mid_id, mid, book=book)
                                         if ord_:
                                             meta = _timing_meta(m, feat, 0.5, 0.0, mom, regime, "maker")
                                             paper_lifecycle.record_entry_fill(

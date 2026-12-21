@@ -61,6 +61,7 @@ class PaperExecutor:
         size_usd: float,
         market_id: str,
         mid: float,
+        book: Optional[Dict] = None,
     ) -> Optional[Dict]:
         """Resting maker bid. Zero taker fee. Fills only if mid is near or through the bid.
         Models the pspspsps5-style cheap-side and late high-price resting fills.
@@ -92,6 +93,22 @@ class PaperExecutor:
         # Polymarket-style: fee_usd = shares * rate * p * (1-p), maker at ~0.5x
         fill_px = min(0.99, px)
         shares = notional / fill_px
+        # Depth-aware: walk bids within 2 cents of our price, cap to available size
+        if book and isinstance(book, dict):
+            avail = 0.0
+            for level in (book.get("bids") or [])[:5]:
+                if isinstance(level, dict):
+                    lp, ls = float(level.get("price") or 0), float(level.get("size") or 0)
+                elif isinstance(level, (list, tuple)) and len(level) >= 2:
+                    lp, ls = float(level[0]), float(level[1])
+                else:
+                    continue
+                if lp >= fill_px - 0.02:
+                    avail += ls
+            if avail > 0:
+                shares = min(shares, avail * 0.6)
+        if shares * fill_px < 0.5:
+            return None
         maker_rate = 0.035
         fee = shares * maker_rate * fill_px * (1.0 - fill_px)
         fee = max(0.0, fee)
