@@ -1,1 +1,1 @@
-$(cat /tmp/main_updated.py)
+PLACEHOLDER_WILL_BE_REPLACED
