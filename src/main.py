@@ -147,7 +147,7 @@ def _self_heal(risk, tracker, learner, now_ts: float) -> int:
         for pos in list(tracker.get_open_list()):
             age = (now_ts - pos.opened_at.timestamp()) if pos.opened_at else 0
             sides = by_mkt.get(pos.market_id, set())
-            if age > 240 and len(sides) < 2:
+            if age > 105 and len(sides) < 2:
                 tracker.open.pop(pos.order_id, None)
                 fixes += 1
                 logger.info("ORPHAN TIMEOUT | dropped %s %s age=%.0fs", pos.market_id[:12], pos.direction, age)
@@ -908,13 +908,22 @@ def run_paper(config: dict):
                                 continue
                             # Late-window filter is applied per-level below
                             # Dynamic scale: base on bankroll, then adjust by regime and recent edge.
-                            base = float(risk.bankroll) * 0.012
+                            base = float(risk.bankroll) * 0.016
                             regime = learner.get_regime() if learner else "normal"
-                            mult = {"favorable": 1.35, "normal": 1.0, "cautious": 0.65, "chaotic": 0.45}.get(regime, 1.0)
+                            mult = {"favorable": 1.55, "normal": 1.1, "cautious": 0.60, "chaotic": 0.40}.get(regime, 1.0)
+                            # Pair-edge boost: scale harder when recent completions are cheap
+                            if len(pair_costs) >= 12:
+                                recent_avg = sum(pair_costs[-20:]) / min(20, len(pair_costs))
+                                if recent_avg < 0.88:
+                                    mult *= 1.45
+                                elif recent_avg < 0.92:
+                                    mult *= 1.25
+                                elif recent_avg > 1.00:
+                                    mult *= 0.55
                             # Pull back if daily PnL is negative
-                            if getattr(risk, "daily_pnl", 0) < -float(risk.bankroll) * 0.02:
-                                mult *= 0.5
-                            clip = min(base * mult, max(4.0, float(risk.bankroll) * 0.025 * mult))
+                            if getattr(risk, "daily_pnl", 0) < -float(risk.bankroll) * 0.015:
+                                mult *= 0.45
+                            clip = min(base * mult, max(5.0, float(risk.bankroll) * 0.032 * mult))
                             if clip >= 0.6:
                                 # Dynamic levels: cheap relative bids + high-side only when mid is already elevated
                                 # Inventory skew: reduce size on the side we already hold more of
@@ -954,20 +963,23 @@ def run_paper(config: dict):
                                         pass
                                     # Pair-aware: if we already hold the opposite side, quote more aggressively and closer to mid
                                     pair_boost = 1.0
-                                    need_pair = held[opp] > held[side] + 2.0
+                                    need_pair = held[opp] > held[side] + 1.5
                                     if need_pair:
-                                        pair_boost = 2.4
-                                    # Cheap-side bias: when this side is under 0.40, pairs are more likely to complete under 1.0
-                                    if mid < 0.40 and not need_pair:
-                                        pair_boost = max(pair_boost, 1.25)
-                                    # Skip opening a new first leg if the other side is already extreme (pair would cost > 1.0)
-                                    if not need_pair and held[side] < 1 and (up_mid_f > 0.85 or down_mid_f > 0.85):
+                                        pair_boost = 3.1
+                                    # Cheap-side bias: when this side is under 0.38, pairs are more likely to complete under 1.0
+                                    if mid < 0.38 and not need_pair:
+                                        pair_boost = max(pair_boost, 1.45)
+                                    # Skip opening a new first leg if the other side is already elevated (pair would cost > 0.95)
+                                    if not need_pair and held[side] < 1 and (up_mid_f > 0.78 or down_mid_f > 0.78):
+                                        continue
+                                    # Extra skip on first leg if remaining is low and no pair yet
+                                    if not need_pair and remaining < 120 and held[side] < 1:
                                         continue
                                     skew = (1.0 if held[side] < held[opp] + 2 else 0.55) * pair_boost
                                     # Volatility-aware grid: wider when momentum is high
                                     vol_widen = 0.02 if abs(mom_s) > 0.015 else 0.0
                                     time_off = 0.02 if remaining < 90 else 0.0
-                                    offsets = (0.005, 0.02, 0.04) if need_pair else (0.03 + vol_widen, 0.06 + vol_widen, 0.10 + vol_widen)
+                                    offsets = (0.003, 0.012, 0.025) if need_pair else (0.035 + vol_widen, 0.07 + vol_widen, 0.12 + vol_widen)
                                     levels = [round(max(0.04, mid - off - time_off), 3) for off in offsets]
                                     if mid > 0.72:
                                         levels += [round(min(0.96, mid - 0.03), 3), round(min(0.96, mid + 0.02), 3)]
@@ -985,12 +997,12 @@ def run_paper(config: dict):
                                         if len(pair_costs) >= 8:
                                             recent = pair_costs[-20:]
                                             avg = sum(recent) / len(recent)
-                                            if avg < 0.94:
-                                                edge_mult = 1.8
-                                            elif avg < 0.96:
-                                                edge_mult = 1.5
-                                            elif avg > 1.02:
-                                                edge_mult = 0.6
+                                            if avg < 0.90:
+                                                edge_mult = 2.2
+                                            elif avg < 0.94:
+                                                edge_mult = 1.7
+                                            elif avg > 1.00:
+                                                edge_mult = 0.45
                                         # Drawdown stop-loss on size: pull back hard when bank is below peak
                                         peak = float(getattr(risk, "peak_bankroll", bank) or bank)
                                         if peak > 0 and bank < peak:
@@ -1413,3 +1425,4 @@ def main():
 
 if __name__ == "__main__":
     main()
+
