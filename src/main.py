@@ -971,10 +971,17 @@ def run_paper(config: dict):
                                     pair_boost = 1.0
                                     need_pair = held[opp] > held[side] + 1.5
                                     if need_pair:
-                                        pair_boost = 3.1
+                                        # Dynamic boost: higher when recent pairs are cheap
+                                        recent_avg = sum(pair_costs[-20:]) / max(1, min(20, len(pair_costs))) if pair_costs else 1.0
+                                        if recent_avg < 0.86:
+                                            pair_boost = 3.6
+                                        elif recent_avg < 0.90:
+                                            pair_boost = 3.3
+                                        else:
+                                            pair_boost = 2.9
                                     # Cheap-side bias: when this side is under 0.38, pairs are more likely to complete under 1.0
                                     if mid < 0.38 and not need_pair:
-                                        pair_boost = max(pair_boost, 1.45)
+                                        pair_boost = max(pair_boost, 1.55)
                                     # Skip opening a new first leg if the other side is already elevated (pair would cost > 0.95)
                                     if not need_pair and held[side] < 1 and (up_mid_f > 0.78 or down_mid_f > 0.78):
                                         continue
@@ -1431,5 +1438,6 @@ def main():
 
 if __name__ == "__main__":
     main()
+
 
 
