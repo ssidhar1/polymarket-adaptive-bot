@@ -918,6 +918,9 @@ def run_paper(config: dict):
                                     mult *= 1.45
                                 elif recent_avg < 0.92:
                                     mult *= 1.25
+                                elif recent_avg > 0.98:
+                                    mult *= 0.35
+                                    logger.warning(f"PAIR EDGE THROTTLE | recent_avg={recent_avg:.3f} mult={mult:.2f}")
                                 elif recent_avg > 1.00:
                                     mult *= 0.55
                             # Pull back if daily PnL is negative
@@ -948,6 +951,7 @@ def run_paper(config: dict):
                                     if remaining < 60 and mid > 0.88:
                                         against = (side == "up" and mom_s < -0.008) or (side == "down" and mom_s > 0.008)
                                         if against:
+                                            logger.debug(f"SETTLE GATE | skip {side} mid={mid:.2f} mom={mom_s:.3f} t_left={remaining:.0f}")
                                             continue
                                     # Late wide-spread skip: wide books near close often signal informed flow.
                                     try:
@@ -957,7 +961,9 @@ def run_paper(config: dict):
                                         if bids and asks:
                                             bb = float(bids[0].get("price") if isinstance(bids[0], dict) else bids[0][0])
                                             ba = float(asks[0].get("price") if isinstance(asks[0], dict) else asks[0][0])
-                                            if remaining < 90 and (ba - bb) > 0.045 and not (held.get("down" if side == "up" else "up", 0) > held.get(side, 0) + 2.0):
+                                            spread = ba - bb
+                                            if remaining < 90 and spread > 0.045 and not (held.get("down" if side == "up" else "up", 0) > held.get(side, 0) + 1.5):
+                                                logger.debug(f"WIDE SPREAD | skip {side} spread={spread:.3f} t_left={remaining:.0f}")
                                                 continue
                                     except Exception:
                                         pass
@@ -1425,4 +1431,5 @@ def main():
 
 if __name__ == "__main__":
     main()
+
 
