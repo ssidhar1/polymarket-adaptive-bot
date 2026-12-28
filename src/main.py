@@ -352,6 +352,8 @@ def run_paper(config: dict):
     os_signal.signal(os_signal.SIGTERM, _handle_signal)
 
     logger.info("=== ASTF PAPER MODE ===")
+    if os.getenv("GH_TOKEN") and os.getenv("GH_REPO"):
+        logger.info("GITHUB STATE | volume-free mode active (state sync via GitHub)")
     data = PolymarketData()
     prices = PriceFeed()
     resolver = ResolutionChecker()
