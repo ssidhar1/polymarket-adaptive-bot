@@ -1,7 +1,7 @@
 {
-  "bankroll": 5261.693376072528,
-  "peak_bankroll": 5261.693376072528,
-  "daily_pnl": 4192.115089395015,
+  "bankroll": 5254.404051952129,
+  "peak_bankroll": 5262.52785929465,
+  "daily_pnl": 4184.825765274616,
   "risk_current_day": "2026-12-30",
   "risk_paused": false,
   "risk_pause_reason": null,
@@ -10,7 +10,7 @@
     "learning_state_version": 2,
     "min_score": 0.46,
     "regime": "favorable",
-    "trade_count": 5,
+    "trade_count": 8,
     "buckets": {
       "(13, 'early', 'weak')": [
         2737,
@@ -82,15 +82,15 @@
         3039,
         1037.2298210803372
       ],
+      "(19, 'early', 'weak')": [
+        2369,
+        3025,
+        1055.7174831240752
+      ],
       "(20, 'early', 'weak')": [
         2410,
         3020,
         1056.6874939464522
-      ],
-      "(19, 'early', 'weak')": [
-        2363,
-        3017,
-        1053.372969776788
       ],
       "(4, 'early', 'weak')": [
         2306,
@@ -414,7 +414,7 @@
       ]
     }
   },
-  "open_count": 6,
+  "open_count": 5,
   "open_positions": [
     {
       "order_id": "mkr-1798657478041-489601",
@@ -452,8 +452,8 @@
       "direction": "up",
       "side": "buy",
       "entry_price": 0.513749125,
-      "size_usd": 1.9063219322015048,
-      "shares": 3.710608620893524,
+      "size_usd": 0.3050115091522408,
+      "shares": 0.5936973793429638,
       "fee": 0.0,
       "opened_at": "2026-12-30T19:09:53.809185+00:00",
       "slug": "btc-updown-5m-1798657800",
@@ -475,73 +475,15 @@
       "fee_collection": "usdc"
     },
     {
-      "order_id": "mkr-1798657794013-483649",
-      "market_id": "eth-updown-5m-1798657800",
-      "token_id": "811202037677229355367258137184631739373572185964628198256238548486243483649",
-      "direction": "down",
-      "side": "buy",
-      "entry_price": 0.41846649999999996,
-      "size_usd": 0.48742977919999997,
-      "shares": 1.1648,
-      "fee": 0.0,
-      "opened_at": "2026-12-30T19:09:54.013548+00:00",
-      "slug": "eth-updown-5m-1798657800",
-      "end_date": "2026-12-30T19:15:00Z",
-      "asset": "eth",
-      "window": "5m",
-      "hour_utc": 19,
-      "weekday_utc": 2,
-      "time_remaining_s": 305.995953,
-      "time_remaining_pct": 1.0,
-      "score": 0.5,
-      "edge_after_fees": 0.0,
-      "momentum": 0.0,
-      "vs_open": 0.0,
-      "regime": "favorable",
-      "trade_type": "explore",
-      "fee_rate": 0.035,
-      "fee_exponent": 1.0,
-      "fee_collection": "usdc"
-    },
-    {
-      "order_id": "mkr-1798657876437-483648",
-      "market_id": "eth-updown-5m-1798657800",
-      "token_id": "811202037677229355367258137184631739373572185964628198256238548486243483648",
-      "direction": "up",
-      "side": "buy",
-      "entry_price": 0.5785785,
-      "size_usd": 33.59382331024832,
-      "shares": 58.06268865892583,
-      "fee": 0.0,
-      "opened_at": "2026-12-30T19:11:16.450140+00:00",
-      "slug": "eth-updown-5m-1798657800",
-      "end_date": "2026-12-30T19:15:00Z",
-      "asset": "eth",
-      "window": "5m",
-      "hour_utc": 19,
-      "weekday_utc": 2,
-      "time_remaining_s": 223.563078,
-      "time_remaining_pct": 0.74521026,
-      "score": 0.5,
-      "edge_after_fees": 0.0,
-      "momentum": 0.0,
-      "vs_open": 0.0,
-      "regime": "favorable",
-      "trade_type": "maker",
-      "fee_rate": 0.035,
-      "fee_exponent": 1.0,
-      "fee_collection": "usdc"
-    },
-    {
       "order_id": "mkr-1798657876450-483648",
       "market_id": "eth-updown-5m-1798657800",
       "token_id": "811202037677229355367258137184631739373572185964628198256238548486243483648",
       "direction": "up",
       "side": "buy",
-      "entry_price": 0.485,
-      "size_usd": 2.4487307825720896,
-      "shares": 5.048929448602247,
-      "fee": 0.044138372355861925,
+      "entry_price": 0.493742125,
+      "size_usd": 0.9971476619711807,
+      "shares": 2.019571779440899,
+      "fee": 0.0,
       "opened_at": "2026-12-30T19:11:16.451025+00:00",
       "slug": "eth-updown-5m-1798657800",
       "end_date": "2026-12-30T19:15:00Z",
@@ -568,8 +510,8 @@
       "direction": "down",
       "side": "buy",
       "entry_price": 0.368064,
-      "size_usd": 7.720510463999999,
-      "shares": 20.976,
+      "size_usd": 4.039870464,
+      "shares": 10.975999999999999,
       "fee": 0.0,
       "opened_at": "2026-12-30T19:11:16.463004+00:00",
       "slug": "eth-updown-5m-1798657800",
@@ -589,10 +531,39 @@
       "fee_rate": 0.035,
       "fee_exponent": 1.0,
       "fee_collection": "usdc"
+    },
+    {
+      "order_id": "mkr-1798657951919-546880",
+      "market_id": "btc-updown-5m-1798657800",
+      "token_id": "497115519239903773553788918443305548939121235533750147535043482931303546880",
+      "direction": "up",
+      "side": "buy",
+      "entry_price": 0.42,
+      "size_usd": 24.36362070809163,
+      "shares": 58.0086207335515,
+      "fee": 0.49458150037426024,
+      "opened_at": "2026-12-30T19:12:31.942575+00:00",
+      "slug": "btc-updown-5m-1798657800",
+      "end_date": "2026-12-30T19:15:00Z",
+      "asset": "btc",
+      "window": "5m",
+      "hour_utc": 19,
+      "weekday_utc": 2,
+      "time_remaining_s": 148.084226,
+      "time_remaining_pct": 0.4936140866666667,
+      "score": 0.5,
+      "edge_after_fees": 0.0,
+      "momentum": 0.008235241662264846,
+      "vs_open": 0.0,
+      "regime": "favorable",
+      "trade_type": "maker",
+      "fee_rate": 0.035,
+      "fee_exponent": 1.0,
+      "fee_collection": "usdc"
     }
   ],
-  "paper_ledger_applied_total": 5.9980226921823,
-  "paper_ledger_applied_daily": 5.9980226921823,
+  "paper_ledger_applied_total": -7.289324120398577,
+  "paper_ledger_applied_daily": -7.289324120398577,
   "paper_ledger_applied_day": "2026-12-30",
   "pair_costs": [
     0.895,
@@ -797,5 +768,5 @@
     0.9299999999999999
   ],
   "pair_costs_fee_adjusted": true,
-  "saved_at": "2026-12-30T19:11:39.996168+00:00"
+  "saved_at": "2026-12-30T19:12:31.944326+00:00"
 }
