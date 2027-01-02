@@ -1,14 +1,14 @@
 {
-  "bankroll": 22391.459965123653,
-  "peak_bankroll": 22421.828309144177,
-  "daily_pnl": 499.3473755455496,
+  "bankroll": 22426.416669605453,
+  "peak_bankroll": 22430.048585959958,
+  "daily_pnl": 534.3040800273529,
   "risk_current_day": "2027-01-02",
   "risk_paused": false,
   "risk_pause_reason": null,
   "exploration_used_today": 0.0,
   "learner": {
     "learning_state_version": 2,
-    "min_score": 0.484914019375,
+    "min_score": 0.466,
     "regime": "normal",
     "trade_count": 80,
     "buckets": {
@@ -183,9 +183,9 @@
         423.6426381831259
       ],
       "(1, 'mid', 'weak')": [
-        617,
-        805,
-        378.81439371861103
+        620,
+        810,
+        379.05683676123
       ],
       "(20, 'mid', 'weak')": [
         600,
@@ -414,7 +414,7 @@
       ]
     }
   },
-  "open_count": 2,
+  "open_count": 3,
   "open_positions": [
     {
       "order_id": "mkr-1798851765394-721664",
@@ -423,8 +423,8 @@
       "direction": "up",
       "side": "buy",
       "entry_price": 0.5387185,
-      "size_usd": 133.0133628435442,
-      "shares": 246.90698916696604,
+      "size_usd": 21.282138054967074,
+      "shares": 39.50511826671457,
       "fee": 0.0,
       "opened_at": "2027-01-02T01:02:45.408463+00:00",
       "slug": "btc-updown-5m-1798851600",
@@ -446,24 +446,53 @@
       "fee_collection": "usdc"
     },
     {
-      "order_id": "mkr-1798851765408-721665",
+      "order_id": "mkr-1798851837767-721664",
       "market_id": "btc-updown-5m-1798851600",
-      "token_id": "576672357665973568523763528446759819601470369120332853197379300336980721665",
-      "direction": "down",
+      "token_id": "576672357665973568523763528446759819601470369120332853197379300336980721664",
+      "direction": "up",
       "side": "buy",
-      "entry_price": 0.34279712500000004,
-      "size_usd": 22.916946152786842,
-      "shares": 66.85279566678642,
-      "fee": 0.0,
-      "opened_at": "2027-01-02T01:02:45.427394+00:00",
+      "entry_price": 0.82,
+      "size_usd": 17.654075202313415,
+      "shares": 21.52936000282124,
+      "fee": 0.11122067377457455,
+      "opened_at": "2027-01-02T01:03:57.772183+00:00",
       "slug": "btc-updown-5m-1798851600",
       "end_date": "2027-01-02T01:05:00Z",
       "asset": "btc",
       "window": "5m",
       "hour_utc": 1,
       "weekday_utc": 5,
-      "time_remaining_s": 134.606021,
-      "time_remaining_pct": 0.44868673666666664,
+      "time_remaining_s": 62.233022,
+      "time_remaining_pct": 0.20744340666666666,
+      "score": 0.5,
+      "edge_after_fees": 0.0,
+      "momentum": 0.0,
+      "vs_open": 0.0,
+      "regime": "normal",
+      "trade_type": "explore",
+      "fee_rate": 0.035,
+      "fee_exponent": 1.0,
+      "fee_collection": "usdc"
+    },
+    {
+      "order_id": "mkr-1798851837773-721664",
+      "market_id": "btc-updown-5m-1798851600",
+      "token_id": "576672357665973568523763528446759819601470369120332853197379300336980721664",
+      "direction": "up",
+      "side": "buy",
+      "entry_price": 0.735,
+      "size_usd": 181.9769154238465,
+      "shares": 247.5876400324442,
+      "fee": 1.6878358905561763,
+      "opened_at": "2027-01-02T01:03:57.809190+00:00",
+      "slug": "btc-updown-5m-1798851600",
+      "end_date": "2027-01-02T01:05:00Z",
+      "asset": "btc",
+      "window": "5m",
+      "hour_utc": 1,
+      "weekday_utc": 5,
+      "time_remaining_s": 62.233022,
+      "time_remaining_pct": 0.20744340666666666,
       "score": 0.5,
       "edge_after_fees": 0.0,
       "momentum": 0.0,
@@ -475,8 +504,8 @@
       "fee_collection": "usdc"
     }
   ],
-  "paper_ledger_applied_total": 9054.18569648597,
-  "paper_ledger_applied_daily": 502.54836374118025,
+  "paper_ledger_applied_total": 9089.142400967774,
+  "paper_ledger_applied_daily": 537.5050682229835,
   "paper_ledger_applied_day": "2027-01-02",
   "pair_costs": [
     0.895,
@@ -681,5 +710,5 @@
     0.865
   ],
   "pair_costs_fee_adjusted": true,
-  "saved_at": "2027-01-02T01:03:12.416937+00:00"
+  "saved_at": "2027-01-02T01:03:58.038772+00:00"
 }
