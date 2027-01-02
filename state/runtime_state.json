@@ -1,14 +1,14 @@
 {
-  "bankroll": 23631.42043941729,
+  "bankroll": 23639.660682336435,
   "peak_bankroll": 23831.61910311098,
-  "daily_pnl": 1739.3078498391314,
+  "daily_pnl": 1747.5480927582787,
   "risk_current_day": "2027-01-02",
   "risk_paused": false,
   "risk_pause_reason": null,
   "exploration_used_today": 0.0,
   "learner": {
     "learning_state_version": 2,
-    "min_score": 0.4951637802573701,
+    "min_score": 0.49650583123594993,
     "regime": "normal",
     "trade_count": 80,
     "buckets": {
@@ -48,9 +48,9 @@
         1251.659106112724
       ],
       "(6, 'early', 'weak')": [
-        2828,
-        3679,
-        1191.9680610232003
+        2829,
+        3681,
+        1192.0645605231437
       ],
       "(5, 'early', 'weak')": [
         2877,
@@ -414,7 +414,7 @@
       ]
     }
   },
-  "open_count": 3,
+  "open_count": 5,
   "open_positions": [
     {
       "order_id": "mkr-1798872274424-727169",
@@ -475,24 +475,82 @@
       "fee_collection": "usdc"
     },
     {
-      "order_id": "mkr-1798872274675-688385",
+      "order_id": "mkr-1798872377872-688384",
       "market_id": "btc-updown-5m-1798872300",
-      "token_id": "769200927432093403299205441321001390585637906507736222328346432971036688385",
-      "direction": "down",
+      "token_id": "769200927432093403299205441321001390585637906507736222328346432971036688384",
+      "direction": "up",
       "side": "buy",
-      "entry_price": 0.453644125,
-      "size_usd": 1.2103694963007692,
-      "shares": 2.6681035410758795,
+      "entry_price": 0.6381585,
+      "size_usd": 166.4883699456143,
+      "shares": 260.8887446388543,
       "fee": 0.0,
-      "opened_at": "2027-01-02T06:44:34.691973+00:00",
+      "opened_at": "2027-01-02T06:46:17.928678+00:00",
       "slug": "btc-updown-5m-1798872300",
       "end_date": "2027-01-02T06:50:00Z",
       "asset": "btc",
       "window": "5m",
       "hour_utc": 6,
       "weekday_utc": 5,
-      "time_remaining_s": 325.348532,
-      "time_remaining_pct": 1.0,
+      "time_remaining_s": 222.128104,
+      "time_remaining_pct": 0.7404270133333334,
+      "score": 0.5,
+      "edge_after_fees": 0.0,
+      "momentum": 0.0,
+      "vs_open": 0.0,
+      "regime": "normal",
+      "trade_type": "maker",
+      "fee_rate": 0.035,
+      "fee_exponent": 1.0,
+      "fee_collection": "usdc"
+    },
+    {
+      "order_id": "mkr-1798872377929-688384",
+      "market_id": "btc-updown-5m-1798872300",
+      "token_id": "769200927432093403299205441321001390585637906507736222328346432971036688384",
+      "direction": "up",
+      "side": "buy",
+      "entry_price": 0.603434125,
+      "size_usd": 157.42917134349548,
+      "shares": 260.8887446388543,
+      "fee": 0.0,
+      "opened_at": "2027-01-02T06:46:17.969539+00:00",
+      "slug": "btc-updown-5m-1798872300",
+      "end_date": "2027-01-02T06:50:00Z",
+      "asset": "btc",
+      "window": "5m",
+      "hour_utc": 6,
+      "weekday_utc": 5,
+      "time_remaining_s": 222.128104,
+      "time_remaining_pct": 0.7404270133333334,
+      "score": 0.5,
+      "edge_after_fees": 0.0,
+      "momentum": 0.0,
+      "vs_open": 0.0,
+      "regime": "normal",
+      "trade_type": "maker",
+      "fee_rate": 0.035,
+      "fee_exponent": 1.0,
+      "fee_collection": "usdc"
+    },
+    {
+      "order_id": "mkr-1798872377972-688385",
+      "market_id": "btc-updown-5m-1798872300",
+      "token_id": "769200927432093403299205441321001390585637906507736222328346432971036688385",
+      "direction": "down",
+      "side": "buy",
+      "entry_price": 0.271817125,
+      "size_usd": 38.02415638759254,
+      "shares": 139.8887446388543,
+      "fee": 0.0,
+      "opened_at": "2027-01-02T06:46:17.990661+00:00",
+      "slug": "btc-updown-5m-1798872300",
+      "end_date": "2027-01-02T06:50:00Z",
+      "asset": "btc",
+      "window": "5m",
+      "hour_utc": 6,
+      "weekday_utc": 5,
+      "time_remaining_s": 222.12731,
+      "time_remaining_pct": 0.7404243666666667,
       "score": 0.5,
       "edge_after_fees": 0.0,
       "momentum": 0.0,
@@ -504,11 +562,10 @@
       "fee_collection": "usdc"
     }
   ],
-  "paper_ledger_applied_total": 10134.48627976798,
-  "paper_ledger_applied_daily": 1582.8489470231916,
+  "paper_ledger_applied_total": 10142.726522687128,
+  "paper_ledger_applied_daily": 1591.0891899423389,
   "paper_ledger_applied_day": "2027-01-02",
   "pair_costs": [
-    0.93,
     0.975909125,
     0.9530000000000001,
     0.8999999999999999,
@@ -707,8 +764,9 @@
     0.845,
     0.845,
     1.451915365,
-    0.86
+    0.86,
+    0.895
   ],
   "pair_costs_fee_adjusted": true,
-  "saved_at": "2027-01-02T06:45:49.490988+00:00"
+  "saved_at": "2027-01-02T06:46:32.792324+00:00"
 }
