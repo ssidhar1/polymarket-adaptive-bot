@@ -1,14 +1,14 @@
 {
-  "bankroll": 25560.988634615234,
+  "bankroll": 25548.276415616485,
   "peak_bankroll": 25813.172457505945,
-  "daily_pnl": 3668.8760450370523,
+  "daily_pnl": 3656.163826038302,
   "risk_current_day": "2027-01-02",
   "risk_paused": false,
   "risk_pause_reason": null,
   "exploration_used_today": 0.0,
   "learner": {
     "learning_state_version": 2,
-    "min_score": 0.5693103297145531,
+    "min_score": 0.6193103297145531,
     "regime": "chaotic",
     "trade_count": 80,
     "buckets": {
@@ -219,8 +219,8 @@
       ],
       "(14, 'mid', 'weak')": [
         569,
-        747,
-        497.5070698946644
+        749,
+        497.00030857942977
       ],
       "(0, 'mid', 'weak')": [
         530,
@@ -414,10 +414,40 @@
       ]
     }
   },
-  "open_count": 0,
-  "open_positions": [],
-  "paper_ledger_applied_total": 12037.752420732784,
-  "paper_ledger_applied_daily": 3486.115087987994,
+  "open_count": 1,
+  "open_positions": [
+    {
+      "order_id": "mkr-1798901559003-070785",
+      "market_id": "btc-updown-5m-1798901400",
+      "token_id": "685903829138362489653229521784299619338808083692875454518687394428862070785",
+      "direction": "down",
+      "side": "buy",
+      "entry_price": 0.251474125,
+      "size_usd": 3.6310516209456027,
+      "shares": 14.439066528000069,
+      "fee": 0.0,
+      "opened_at": "2027-01-02T14:52:39.038452+00:00",
+      "slug": "btc-updown-5m-1798901400",
+      "end_date": "2027-01-02T14:55:00Z",
+      "asset": "btc",
+      "window": "5m",
+      "hour_utc": 14,
+      "weekday_utc": 5,
+      "time_remaining_s": 140.996572,
+      "time_remaining_pct": 0.46998857333333327,
+      "score": 0.5,
+      "edge_after_fees": 0.0,
+      "momentum": 0.0,
+      "vs_open": 0.0,
+      "regime": "chaotic",
+      "trade_type": "maker",
+      "fee_rate": 0.035,
+      "fee_exponent": 1.0,
+      "fee_collection": "usdc"
+    }
+  ],
+  "paper_ledger_applied_total": 12025.040201734033,
+  "paper_ledger_applied_daily": 3473.4028689892434,
   "paper_ledger_applied_day": "2027-01-02",
   "pair_costs": [
     0.763,
@@ -622,5 +652,5 @@
     0.895
   ],
   "pair_costs_fee_adjusted": true,
-  "saved_at": "2027-01-02T14:52:24.124966+00:00"
+  "saved_at": "2027-01-02T14:53:10.748193+00:00"
 }
